@@ -1,6 +1,6 @@
 // Every word on screen: [English, Urdu]. DRAFT Urdu: health workers must check it before real use.
 export const T = {
-  appName: ['Sugar & Eye Check', 'شوگر اور آنکھوں کی جانچ'],
+  appName: ['Chiragh', 'چراغ'],
   demo: ['Demo only. A doctor has not approved the rules yet.', 'صرف نمونہ۔ ڈاکٹر نے ابھی اصول منظور نہیں کیے۔'],
   phone: ['Phone number', 'فون نمبر'], password: ['Password', 'پاس ورڈ'], signIn: ['Sign in', 'داخل ہوں'], signOut: ['Sign out', 'باہر نکلیں'],
   offline: ['No connection. Nothing was lost. Try again.', 'انٹرنیٹ نہیں ہے۔ کچھ ضائع نہیں ہوا۔ دوبارہ کوشش کریں۔'],

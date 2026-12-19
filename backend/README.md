@@ -1,6 +1,6 @@
 # Backend and app
 
-The backend for the Diabetes Detector (triage, eye photo screening, referrals, reminders and offline sync). It also serves the app screens in `../app`.
+The backend for Chiragh, a diabetes and eye screening app (triage, eye photo screening, referrals, reminders and offline sync). It also serves the app screens in `../app`.
 
 > **Demo only.** The triage rules are a draft that no doctor has approved, and the eye model has not been tested on patients. Don't use it for real care.
 

@@ -1,6 +1,6 @@
-# Diabetes Detector: project, hackathon and business plan
+# Chiragh: project, hackathon and business plan
 
-*Working name. Last updated 20 December 2026. Nothing here has been tested on patients yet.*
+*Chiragh (چراغ) means "lamp" in Urdu. Last updated 20 December 2026. Nothing here has been tested on patients yet.*
 
 **In one line:** we help Lady Health Workers (LHWs) find people at risk of diabetes, bring the eye check to their village, and make sure those who need a doctor actually reach one.
 
