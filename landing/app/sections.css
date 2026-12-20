@@ -58,18 +58,10 @@
   .features h3 { margin-block: 8px 4px; font-size: 17px; }
   .tag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border: 1px dashed var(--ink-soft); border-radius: 999px; font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; }
 
-  .keys { list-style: none; display: grid; gap: 14px; padding: 20px; }
-  .keys kbd { font: 500 13px var(--f-mono); color: var(--accent); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 7px; }
-
   .readout { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 22px; padding: 16px 20px; font-family: var(--f-mono); }
   .readout dt { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
   .readout dd { font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
   .readout dd.good { color: var(--green); }
-
-  .demo-form { display: grid; gap: 8px; padding: 20px; }
-  .demo-form > div { display: flex; flex-wrap: wrap; gap: 12px; }
-  .demo-form input { flex: 1; min-width: 200px; padding: 12px 14px; color: var(--ink); background: #fffdf5; border: 2px solid var(--ink); border-radius: 6px; }
-  .demo-form [role='status'] { font-size: 14px; color: var(--ink); min-height: 1.6em; }
 
   /* How it works: pinned panel with a progress line, over three scroll markers. */
   .how-pin { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: 76px 6vw 110px; }

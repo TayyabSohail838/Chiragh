@@ -11,21 +11,12 @@ export function HUD() {
   const paused = useSim((s) => s.paused);
   const stats = useSim((s) => s.stats);
   const last = useSim((s) => s.last);
-  const section = useSim((s) => s.section);
   const ambulance = useSim((s) => s.ambulance);
   const setMode = useSim((s) => s.setMode);
   const togglePause = useSim((s) => s.togglePause);
   const requestAmbulance = useSim((s) => s.requestAmbulance);
   const [open, setOpen] = useState(false);
-  const [hot, setHot] = useState(false);
   const [spoken, setSpoken] = useState('');
-
-  useEffect(() => {
-    if (section !== 'demo') return;
-    setHot(true);
-    const id = setTimeout(() => setHot(false), 4000);
-    return () => { clearTimeout(id); setHot(false); };
-  }, [section]);
 
   // Screen readers get a summary now and then, not every stats update.
   useEffect(() => {
@@ -44,7 +35,7 @@ export function HUD() {
     <div className="dock" onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }}>
       <Toast />
       {open && <WaitChart />}
-      <div className={`hud glass ${open ? 'open' : ''} ${hot ? 'hot' : ''}`} role="group" aria-label="Simulation controls">
+      <div className={`hud glass ${open ? 'open' : ''}`} role="group" aria-label="Simulation controls">
         <button className="live" onClick={togglePause} aria-label={paused ? 'Resume the simulation' : 'Pause the simulation'}>
           <i className={paused ? 'off' : ''} />{paused ? 'PAUSED' : 'LIVE'}
         </button>

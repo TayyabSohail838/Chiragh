@@ -4,28 +4,29 @@ Traffic lights that look at the road before they change. Built for mixed traffic
 
 ## Run it
 
+This folder is the backend. The website is in [`../landing`](../landing).
+
 You need [Node.js](https://nodejs.org) 20 or newer. Nothing else to install.
 
 ```
 npm start
 ```
 
-Open http://localhost:4200 in Chrome or Edge. It works without internet.
-
 | Command | What it does |
 | --- | --- |
-| `npm start` | Starts the demo |
+| `npm start` | Starts the backend on port 4200 |
 | `npm test` | Runs the tests |
-| `npm run compare` | Runs 10 simulated hours for each time of day and saves `web/results.json` |
+| `npm run compare` | Runs 10 simulated hours for each time of day and saves `results.json` |
 
 ## What is inside
 
 | File | Job |
 | --- | --- |
-| `web/sim.js` | The crossing, the vehicles, the normal timer and the Green Signal rules |
-| `web/detect.worker.js` | Finds vehicles in a picture with YOLOX-tiny |
-| `web/app.js` | The screen and the buttons |
-| `compare.mjs` | The comparison behind the chart |
+| `api.mjs` | Takes pictures from the dashboard and answers with vehicles and lights |
+| `junction.mjs` | Which road is green, for the live dashboard |
+| `yolo.js`, `model/` | Finds vehicles in a picture with YOLOX-tiny |
+| `sim.js` | The crossing, the vehicles, the normal timer and the Green Signal rules |
+| `compare.mjs` | Compares the normal timer with Green Signal |
 
 ## How the green time is chosen
 
@@ -49,5 +50,4 @@ Open http://localhost:4200 in Chrome or Edge. It works without internet.
 | --- | --- |
 | [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) tiny model | Apache 2.0 |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT |
-| Overpass and Noto Nastaliq Urdu fonts | SIL Open Font License, see `web/fonts` |
-| Traffic video by [Mixkit](https://mixkit.co) | Mixkit free licence |
+| Sample traffic video (`../landing/public`) by [Mixkit](https://mixkit.co) | Mixkit free licence |

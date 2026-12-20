@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Clock, Cpu, Footprints, LayoutDashboard, ScanEye, Siren, Waves, Zap } from 'lucide-react';
 import { useSim, type SectionId } from '../../store/useSim.ts';
 import { CountUp } from './CountUp.tsx';
@@ -31,8 +31,7 @@ export function Hero() {
         </h1>
         <p>Green Signal reads live traffic and times every light to match it, so busy roads get more green and empty roads get less.</p>
         <div className="actions">
-          <a className="btn" href="#how">See it work ↓</a>
-          <a className="btn btn-ghost" href="#cta">Request a demo</a>
+          <a className="btn" href="/dashboard">Check live</a>
         </div>
         <p className="hint">◉ Click anything in the city</p>
       </div>
@@ -64,7 +63,7 @@ const STEPS = [
 export function HowItWorks() {
   const section = useSim((s) => s.section);
   const found = STEPS.findIndex((s) => s.id === section);
-  const after = ['demo', 'emergency', 'impact', 'features', 'cta'].includes(section);
+  const after = ['emergency', 'impact', 'features'].includes(section);
   const active = found >= 0 ? found : after ? 2 : 0;
   return (
     <div id="how" className="how">
@@ -91,18 +90,6 @@ export function HowItWorks() {
   );
 }
 
-export function Demo() {
-  return (
-    <Section id="demo" side="right" eyebrow="// 03 — Live demo" title="Take control.">
-      <ul className="keys card">
-        <li><kbd>Click</kbd> a light to see why it is green</li>
-        <li>Switch <kbd>AI / Fixed</kbd> in the bar below and watch the wait time</li>
-        <li><kbd>Send an ambulance</kbd> and watch the corridor clear</li>
-      </ul>
-    </Section>
-  );
-}
-
 export function Emergency() {
   const ambulance = useSim((s) => s.ambulance);
   const mode = useSim((s) => s.mode);
@@ -110,7 +97,7 @@ export function Emergency() {
   const request = useSim((s) => s.requestAmbulance);
   const { active, cooldown, cleared, total, saved, seconds } = ambulance;
   return (
-    <Section id="emergency" eyebrow="// 04 — Emergency priority" title="Every second counts.">
+    <Section id="emergency" eyebrow="// 03 — Emergency priority" title="Every second counts.">
       <p>When an ambulance is on its way, the AI turns its path green, junction by junction.</p>
       <dl className="readout card" aria-live="polite">
         <div><dt>Corridor cleared</dt><dd>{cleared}/{total}</dd></div>
@@ -131,7 +118,7 @@ export function Emergency() {
 
 export function Impact() {
   return (
-    <Section id="impact" side="right" eyebrow="// 05 — Impact" title="About half the waiting.">
+    <Section id="impact" side="right" eyebrow="// 04 — Impact" title="About half the waiting.">
       <ul className="numbers">
         <li className="card"><strong><CountUp to={7} prefix="~" suffix=" s" /></strong>average wait with AI, against about 14 s with a 20 s fixed timer</li>
         <li className="card"><strong><CountUp to={60} prefix="~" suffix="/min" /></strong>cars get through, both ways: about the same with AI or the fixed timer</li>
@@ -154,7 +141,7 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <Section id="features" eyebrow="// 06 — Features" title="What it does, and what comes next.">
+    <Section id="features" eyebrow="// 05 — Features" title="What it does, and what comes next.">
       <ul className="features">
         {FEATURES.map(({ Icon, title, text, planned }) => (
           <li key={title} className="card lift">
@@ -169,32 +156,11 @@ export function Features() {
   );
 }
 
-export function CTA() {
-  const [sent, setSent] = useState(false);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setSent(true);
-  };
-  return (
-    <Section id="cta" side="right" eyebrow="// 07 — Get started" title="Bring smart signals to your city.">
-      <form className="demo-form card" onSubmit={submit}>
-        <label htmlFor="email">Email</label>
-        <div>
-          <input id="email" type="email" required autoComplete="email" placeholder="you@example.com" onChange={() => setSent(false)} />
-          <button type="submit" className="btn">Request a demo</button>
-        </div>
-        <p role="status">{sent ? 'Demo requests are not connected yet. Nothing was sent.' : ''}</p>
-      </form>
-    </Section>
-  );
-}
-
 export function Footer() {
   return (
     <footer className="foot glass">
       <a className="logo" href="#top"><i />Green Signal</a>
       <a href="#how">How it works</a>
-      <a href="#demo">Demo</a>
       <a href="#impact">Impact</a>
       <a href="https://github.com/TayyabSohail838/Chiragh" target="_blank" rel="noreferrer">GitHub</a>
       <small>© 2026 Green Signal</small>

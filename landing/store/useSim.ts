@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Mode, Stats } from '../sim/engine.ts';
 
-export type SectionId = 'hero' | 'problem' | 'detect' | 'decide' | 'control' | 'demo' | 'emergency' | 'impact' | 'features' | 'cta';
+export type SectionId = 'hero' | 'problem' | 'detect' | 'decide' | 'control' | 'emergency' | 'impact' | 'features';
 export type Selection = { kind: 'car' | 'signal' | 'road' | 'ambulance' | 'sensor' | 'center'; id: number };
 export type Tone = 'good' | 'bad' | 'warn';
 export type CardData = {

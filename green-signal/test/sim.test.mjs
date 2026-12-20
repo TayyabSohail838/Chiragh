@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Crossing, Arrivals, SCENES, RULES, STOP, TYPES, ROADS, greenFor, areaOf, place } from '../web/sim.js';
+import { Crossing, Arrivals, SCENES, RULES, STOP, TYPES, ROADS, greenFor, areaOf, place } from '../sim.js';
 const run = (mode, rates, secs, opts = {}, each) => { const a = new Arrivals(opts.traffic ?? 5, rates), c = new Crossing(mode, opts); for (let t = 0; t < secs; t += 0.1) { c.add(a.step(0.1)); c.step(0.1); each?.(c, a); } return c; };
 
 test('one road at a time is green, and a change always has yellow and all-red', () => {

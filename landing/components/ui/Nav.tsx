@@ -5,7 +5,6 @@ import { useSim, type SectionId } from '../../store/useSim.ts';
 
 const LINKS: { href: string; label: string; sections: SectionId[] }[] = [
   { href: '#how', label: 'How it works', sections: ['detect', 'decide', 'control'] },
-  { href: '#demo', label: 'Demo', sections: ['demo'] },
   { href: '#impact', label: 'Impact', sections: ['impact'] },
 ];
 
@@ -42,7 +41,7 @@ export function Nav() {
         {logo}
         <div className="nav-links">
           {links}
-          <a className="btn" href="#cta">Request demo</a>
+          <a className="btn" href="/dashboard">Check live</a>
         </div>
         <button
           type="button" className="burger" aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open}
@@ -61,7 +60,7 @@ export function Nav() {
         </div>
         <nav aria-label="Menu links">
           {links}
-          <a className="btn" href="#cta" onClick={close}>Request demo</a>
+          <a className="btn" href="/dashboard" onClick={close}>Check live</a>
         </nav>
       </dialog>
     </header>

@@ -5,7 +5,7 @@ import { recordDecisions } from '../../lib/inspect.ts';
 import { useSim, type SectionId } from '../../store/useSim.ts';
 import { STEP, type World } from './shared.ts';
 
-const DEMAND: Partial<Record<SectionId, number>> = { problem: 2.2, cta: 0.45 };
+const DEMAND: Partial<Record<SectionId, number>> = { problem: 2.2 };
 /** Pause before another ambulance is sent while the emergency section stays open. */
 const AGAIN = 8;
 

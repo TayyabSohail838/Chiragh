@@ -1,6 +1,6 @@
 'use client';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { PerspectiveCamera } from 'three';
 import { sample } from '../../sim/world.ts';
 import { chaseShot, shotFor, type Pose, type Shot } from '../../lib/cameraShots.ts';
@@ -20,44 +20,14 @@ const blend = (from: Pose, to: Pose, k: number): Pose => {
   return out;
 };
 
-/** Moves the camera between the shots for each section, chases the ambulance, and lets the demo be turned. */
+/** Moves the camera between the shots for each section, and chases the ambulance. */
 export function CameraRig({ world }: { world: World }) {
   const gl = useThree((s) => s.gl);
   const r = useRef({
     key: '', t: 1, from: null as Pose | null, pose: null as Pose | null,
     chase: null as { x: number; z: number; heading: number } | null,
-    drag: { azimuth: 0, elevation: 0, on: false, id: -1, x: 0, y: 0 },
     brightness: -1,
   });
-
-  // Drag to turn the city in the demo. Vertical swipes are left to the page (touch-action: pan-y).
-  useEffect(() => {
-    const el = gl.domElement;
-    const d = r.current.drag;
-    el.style.touchAction = 'pan-y';
-    const down = (e: PointerEvent) => {
-      if (useSim.getState().section !== 'demo' || e.button !== 0) return;
-      Object.assign(d, { on: true, id: e.pointerId, x: e.clientX, y: e.clientY });
-    };
-    const move = (e: PointerEvent) => {
-      if (!d.on || e.pointerId !== d.id) return;
-      d.azimuth -= (e.clientX - d.x) * 0.006;
-      if (e.pointerType === 'mouse') d.elevation = Math.max(-0.45, Math.min(0.55, d.elevation + (e.clientY - d.y) * 0.004));
-      d.x = e.clientX;
-      d.y = e.clientY;
-    };
-    const up = () => { d.on = false; };
-    el.addEventListener('pointerdown', down);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    return () => {
-      el.removeEventListener('pointerdown', down);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-    };
-  }, [gl]);
 
   useFrame(({ camera, size, clock }, delta) => {
     const c = r.current;
@@ -81,12 +51,6 @@ export function CameraRig({ world }: { world: World }) {
       goal = shotFor(section, small);
       if (section === 'hero' && !world.still) goal.azimuth += Math.sin(clock.elapsedTime * 0.04) * 0.3;
     }
-    if (section !== 'demo') c.drag.azimuth = c.drag.elevation = 0;
-    else if (!chasing) {
-      goal.azimuth += c.drag.azimuth;
-      goal.elevation = Math.max(0.3, Math.min(1.45, goal.elevation + c.drag.elevation));
-    }
-
     const key = `${section}|${chasing}|${small}`;
     if (!c.pose) {
       // First frame: start high and far away, then glide in.

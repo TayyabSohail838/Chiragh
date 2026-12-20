@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { CTA, Demo, Emergency, Features, Footer, Hero, HowItWorks, Impact, Problem } from '../components/sections/Sections.tsx';
+import { Emergency, Features, Footer, Hero, HowItWorks, Impact, Problem } from '../components/sections/Sections.tsx';
 import { useActiveSection } from '../components/sections/useActiveSection.ts';
 import { HoloCard } from '../components/ui/HoloCard.tsx';
 import { HUD } from '../components/ui/HUD.tsx';
@@ -21,11 +21,9 @@ export default function Page() {
         <Hero />
         <Problem />
         <HowItWorks />
-        <Demo />
         <Emergency />
         <Impact />
         <Features />
-        <CTA />
       </main>
       <Footer />
       <HUD />

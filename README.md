@@ -1,12 +1,23 @@
 # Green Signal
 
-Traffic lights for Pakistan that look at the road before they change. The proposal, demo and training code are in [`green-signal/`](green-signal).
+Traffic lights for Pakistan that look at the road before they change.
 
-To try it you need [Node.js](https://nodejs.org) 20 or newer:
+| Folder | What it is |
+| --- | --- |
+| [`landing/`](landing) | The website: landing page and live dashboard |
+| [`green-signal/`](green-signal) | The backend that finds vehicles and picks the green light, plus the proposal and training code |
+
+To try it you need [Node.js](https://nodejs.org) 20 or newer. Start the two in separate terminals:
 
 ```
 cd green-signal
 npm start
 ```
 
-Then open http://localhost:4200.
+```
+cd landing
+npm install
+npm run dev
+```
+
+Then open http://localhost:4300.

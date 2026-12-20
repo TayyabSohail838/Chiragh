@@ -1,0 +1,30 @@
+/* Same paper, ink and hard shadows as the landing page. */
+@layer components {
+  main.dash { pointer-events: auto; width: min(1280px, 100% - 32px); margin-inline: auto; padding-block: 16px 48px; }
+  .dash-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding: 14px 20px; }
+  .dash-top .logo { color: var(--ink); }
+  .dash-top h1 { margin: 0; font: 600 17px var(--f-head); }
+  .dash h2 { font: 600 20px var(--f-head); }
+  .now { margin-block: 24px 0; font: 600 clamp(22px, 2.6vw, 32px)/1.3 var(--f-head); color: var(--ink); }
+  .dash .actions { margin-top: 16px; }
+  .dash label.btn { position: relative; }
+  .dash label.btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .dash label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .problem { margin-top: 16px; font-weight: 600; color: var(--red); }
+  .roads { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 28px 40px; }
+  .road { padding: 16px; min-width: 0; }
+  .road-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .lamp { font: 500 13px var(--f-mono); color: var(--ink); padding: 4px 14px; border: 2px solid var(--ink); border-radius: 999px; }
+  [data-light='red'] .lamp { background: var(--red); color: var(--card); }
+  [data-light='green'] .lamp { background: var(--green); color: var(--card); }
+  [data-light='yellow'] .lamp { background: var(--fill); }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: var(--ink); border-radius: 4px; overflow: hidden; }
+  .screen video, .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .seen { margin-top: 12px; min-height: 3.2em; color: var(--ink); font-weight: 600; }
+  .figures { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 14px; }
+  .figures b { font: 500 22px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .road .actions .btn { padding: 8px 14px; font-size: 14px; }
+  .log { list-style: none; display: grid; gap: 6px; margin-block: 12px 24px; }
+  .small { font-size: 13px; max-width: 90ch; }
+  @media (max-width: 860px) { .roads { grid-template-columns: 1fr; } }
+}
