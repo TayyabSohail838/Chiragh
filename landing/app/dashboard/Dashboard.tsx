@@ -2,13 +2,16 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 const NAMES = ['School road', 'Market road', 'Main road', 'Canal road'];
-const PLURAL: Record<string, string> = { car: 'cars', motorbike: 'motorbikes', bus: 'buses', truck: 'trucks', bicycle: 'bicycles' };
-const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen' };
-const SIZE = 416; // The picture size the model takes.
+// One real road video from Pakistan for each road.
+const SAMPLES = ['/lahore-crossing.mp4', '/lahore-queue.mp4', '/islamabad.mp4', '/karachi.mp4'];
+const NAME: Record<string, [string, string]> = { car: ['car', 'cars'], motorbike: ['motorbike', 'motorbikes'], rickshaw: ['rickshaw', 'rickshaws'], qingqi: ['qingqi', 'qingqis'], bus: ['bus', 'buses'], truck: ['truck', 'trucks'], bicycle: ['bicycle', 'bicycles'], donkey_cart: ['donkey cart', 'donkey carts'], ambulance: ['ambulance', 'ambulances'] };
+const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen', ambulance: 'an ambulance goes first' };
 
 type Counts = Record<string, number>;
 type Light = 'red' | 'yellow' | 'green';
 type State = {
+  /** The picture size the model takes. */
+  size: number;
   road: number | null; phase: Light; left: number;
   log: { road: number; why: string; green: number; counts: Counts }[];
   roads: { name: string; live: boolean; counts: Counts; area: number; green: number; light: Light }[];
@@ -16,7 +19,7 @@ type State = {
 type Box = { x: number; y: number; w: number; h: number };
 type Feed = { video: HTMLVideoElement | null; canvas: HTMLCanvasElement | null; on: boolean; turn: number };
 
-const list = (c: Counts) => Object.entries(c).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${n === 1 ? k : PLURAL[k]}`).join(', ');
+const list = (c: Counts) => Object.entries(c).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${NAME[k][n === 1 ? 0 : 1]}`).join(', ');
 
 async function ask<T>(url: string, options?: RequestInit): Promise<T> {
   const r = await fetch(url, options);
@@ -56,14 +59,13 @@ export function Dashboard() {
     f.canvas?.getContext('2d')?.clearRect(0, 0, f.canvas.width, f.canvas.height);
   }, []);
 
-  const use = (i: number, src: string, from = 0) => {
+  const use = (i: number, src: string) => {
     clear(i);
     const f = feeds.current[i];
     const video = f.video!;
     f.on = true;
     mark(setLoaded, i, true);
     mark(setBad, i, false);
-    video.onloadedmetadata = () => { video.currentTime = from * (video.duration || 0); };
     video.onerror = () => { if (f.on) { f.on = false; mark(setBad, i, true); } };
     video.src = src;
     video.playbackRate = 0.5;
@@ -82,27 +84,28 @@ export function Dashboard() {
     let alive = true;
     const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
     const small = document.createElement('canvas');
-    small.width = small.height = SIZE;
     const g = small.getContext('2d', { willReadFrequently: true })!;
 
+    let size = 0;
     const send = async () => {
       while (alive) {
         for (let i = 0; i < NAMES.length && alive; i++) {
           const f = feeds.current[i];
           const v = f.video;
-          if (!f.on || !v || v.readyState < 2 || v.seeking || document.hidden) continue;
+          if (!size || !f.on || !v || v.readyState < 2 || v.seeking || document.hidden) continue;
+          if (small.width !== size) small.width = small.height = size;
           const turn = f.turn;
           const full = document.createElement('canvas');
           const w = (full.width = v.videoWidth);
           const h = (full.height = v.videoHeight);
-          const r = Math.min(SIZE / w, SIZE / h);
+          const r = Math.min(size / w, size / h);
           full.getContext('2d')!.drawImage(v, 0, 0);
           g.fillStyle = 'rgb(114,114,114)';
-          g.fillRect(0, 0, SIZE, SIZE);
+          g.fillRect(0, 0, size, size);
           g.drawImage(full, 0, 0, w * r, h * r);
           try {
             const answer = await ask<{ boxes: Box[]; state: State }>(`/api/frame?road=${i}`, {
-              method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: g.getImageData(0, 0, SIZE, SIZE).data,
+              method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: g.getImageData(0, 0, size, size).data,
             });
             // Removed or changed while the backend was looking: take it out again.
             if (turn !== f.turn || !alive) { if (!f.on) await ask(`/api/road?road=${i}`, { method: 'DELETE' }); continue; }
@@ -121,7 +124,7 @@ export function Dashboard() {
       while (alive) {
         try {
           const next = await ask<State>('/api/state');
-          if (alive) { setState(next); setDown(false); }
+          if (alive) { size = next.size; setState(next); setDown(false); }
         } catch { if (alive) setDown(true); }
         await pause(1000);
       }
@@ -154,7 +157,7 @@ export function Dashboard() {
       <p className="now" role="status">{headline}</p>
       <div className="actions">
         <label className="btn">Add road videos<input type="file" accept="video/*" multiple onChange={addAll} /></label>
-        <button type="button" className="btn btn-ghost" onClick={() => NAMES.forEach((_, i) => use(i, '/sample.mp4', i / 4))}>Try the sample clip on all roads</button>
+        <button type="button" className="btn btn-ghost" onClick={() => NAMES.forEach((_, i) => use(i, SAMPLES[i]))}>Try the sample road videos</button>
       </div>
       {down && <p className="problem" role="alert">The backend is not answering. Start it with “npm start” in the green-signal folder.</p>}
       <div className="roads">
@@ -187,7 +190,7 @@ export function Dashboard() {
           <li key={n}>{NAMES[e.road]}: {e.green} seconds, {WHY[e.why]}{list(e.counts) ? ` (${list(e.counts)})` : ''}.</li>
         )) : <li>None yet.</li>}
       </ul>
-      <p className="small">Each picture is sent to the backend, which finds the vehicles and picks the green light. The model knows cars, motorbikes, buses, trucks and bicycles. It does not know rickshaws, donkey carts or ambulances. The sample clip is one New York street (Mixkit, free licence), started at a different point on each road. This is a demo: it does not control a real traffic light.</p>
+      <p className="small">Each picture is sent to the backend, which finds the vehicles and picks the green light. Our model knows cars, motorbikes, rickshaws, qingqis, buses, trucks, bicycles, donkey carts and ambulances, but it still misses many, mostly small or hidden ones. The sample videos are real roads in Lahore, Islamabad and Karachi (Pexels, free licence). This is a demo: it does not control a real traffic light.</p>
     </main>
   );
 }

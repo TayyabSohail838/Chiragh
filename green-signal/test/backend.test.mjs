@@ -2,6 +2,8 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createJunction } from '../junction.mjs';
 import { api } from '../api.mjs';
+import fs from 'node:fs';
+const { size } = JSON.parse(fs.readFileSync(new URL('../model/model.json', import.meta.url), 'utf8'));
 
 test('the busiest road goes first, then yellow, red and the next road', () => {
   const j = createJunction(), feed = (t) => { j.see(0, { car: 2 }, t); j.see(2, { car: 12 }, t); };
@@ -9,6 +11,13 @@ test('the busiest road goes first, then yellow, red and the next road', () => {
   const seen = [];
   for (let t = 1; t < 150; t++) { feed(t); const s = j.state(t); if (seen.at(-1) !== `${s.road} ${s.phase}`) seen.push(`${s.road} ${s.phase}`); assert.ok(s.roads.filter((r) => r.light !== 'red').length <= 1); }
   assert.deepEqual(seen.slice(0, 3), ['2 green', '2 yellow', '2 red']); assert.ok(seen.includes('0 green'), 'the quiet road gets a turn too');
+});
+test('an ambulance seen twice goes next', () => {
+  const j = createJunction(), feed = (t, amb) => { j.see(0, { car: 12 }, t); j.see(2, amb ? { ambulance: 1 } : {}, t); };
+  feed(0); assert.equal(j.state(0).road, 0);
+  feed(1, true); assert.equal(j.state(5).phase, 'green'); // Once could be a mistake.
+  let s; for (let t = 6; t < 15; t++) { feed(t, true); s = j.state(t); }
+  assert.equal(s.road, 2); assert.equal(s.phase, 'green');
 });
 test('a road with no new picture drops out', () => {
   const j = createJunction(); j.see(1, { car: 3 }, 0); assert.equal(j.state(0).road, 1);
@@ -21,7 +30,7 @@ test('the backend takes a picture and answers with what it saw', async () => {
   try {
     assert.equal((await post(new Uint8Array(8))).status, 400);
     assert.equal((await post(new Uint8Array(8), 'text/plain')).status, 415);
-    const r = await post(new Uint8Array(416 * 416 * 4)), body = await r.json();
+    const r = await post(new Uint8Array(size * size * 4)), body = await r.json();
     assert.equal(r.status, 200); assert.deepEqual(body.boxes, []); assert.equal(body.state.roads[0].live, true);
   } finally { server.close(); }
 });

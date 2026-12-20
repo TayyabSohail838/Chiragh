@@ -6,6 +6,8 @@ import { createJunction } from './junction.mjs';
 const vendor = path.join(import.meta.dirname, 'model');
 const model = JSON.parse(fs.readFileSync(path.join(vendor, 'model.json'), 'utf8')), BYTES = model.size * model.size * 4;
 const junction = createJunction(), now = () => performance.now() / 1000;
+// The dashboard needs the picture size the model takes.
+const state = () => ({ size: model.size, ...junction.state(now()) });
 
 let loading;
 async function load() {
@@ -23,8 +25,8 @@ export async function api(req, res, url, headers) {
   const send = (code, body) => res.writeHead(code, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
   const road = Number(url.searchParams.get('road') ?? NaN), ok = [0, 1, 2, 3].includes(road);
   try {
-    if (req.method === 'GET' && url.pathname === '/api/state') return send(200, junction.state(now()));
-    if (req.method === 'DELETE' && url.pathname === '/api/road' && ok) { junction.remove(road); return send(200, junction.state(now())); }
+    if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state());
+    if (req.method === 'DELETE' && url.pathname === '/api/road' && ok) { junction.remove(road); return send(200, state()); }
     if (req.method === 'POST' && url.pathname === '/api/frame' && ok) {
       // This type makes a browser ask first before another website may post here, and we never say yes.
       if (req.headers['content-type'] !== 'application/octet-stream') return send(415, { error: 'Send raw RGBA bytes.' });
@@ -34,7 +36,7 @@ export async function api(req, res, url, headers) {
       const t0 = now(), boxes = await detect(Buffer.concat(parts)), counts = {};
       for (const b of boxes) counts[b.type] = (counts[b.type] ?? 0) + 1;
       junction.see(road, counts, now());
-      return send(200, { boxes, ms: Math.round((now() - t0) * 1000), state: junction.state(now()) });
+      return send(200, { boxes, ms: Math.round((now() - t0) * 1000), state: state() });
     }
     send(404, { error: 'Not found' });
   } catch (e) { console.error(e); if (!res.headersSent) send(500, { error: 'The backend could not read this picture.' }); }
