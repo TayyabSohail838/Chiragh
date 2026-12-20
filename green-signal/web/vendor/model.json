@@ -1,0 +1,19 @@
+{
+ "file": "yolox_tiny.onnx",
+ "size": 416,
+ "total": 80,
+ "classes": {
+  "1": "bicycle",
+  "2": "car",
+  "3": "motorbike",
+  "5": "bus",
+  "7": "truck"
+ },
+ "cuts": {
+  "bicycle": 0.3,
+  "car": 0.3,
+  "motorbike": 0.3,
+  "bus": 0.3,
+  "truck": 0.3
+ }
+}
