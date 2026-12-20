@@ -102,7 +102,7 @@ const video = $('video'), overlay = $('boxes'), LOOKS = { normal: '', night: 'br
 const shot = document.createElement('canvas'); // The picture YOLO is looking at now, so the boxes always fit it
 let worker, ready = false, running = false, look = 'normal', waiting = false, recent = [];
 function startWorker() {
-  if (worker) return; $('seen').textContent = 'Loading YOLO (35 MB, first time only)'; worker = new Worker('detect.worker.js', { type: 'module' });
+  if (worker) return; $('seen').textContent = 'Loading YOLO (50 MB, first time only)'; worker = new Worker('detect.worker.js', { type: 'module' });
   worker.onerror = () => { $('seen').textContent = 'YOLO could not start in this browser. Use a new version of Chrome or Edge.'; };
   worker.onmessage = ({ data }) => { if (data.error) { waiting = false; $('seen').textContent = `YOLO stopped: ${data.error}`; return; } if (data.ready) { ready = true; return look_(); } waiting = false; show(data); if (running) look_(); };
   fetch('vendor/model.json').then((r) => r.json()).then((m) => worker.postMessage({ ...m, model: new URL(`vendor/${m.file}`, location.href).href }));
@@ -116,11 +116,13 @@ function show({ boxes, ms }) {
   $('seen').textContent = list(counts) || 'No vehicles'; $('urgent').hidden = !counts.ambulance; $('area').textContent = `${Math.round(mid)} m²`; $('green').textContent = green; $('speed-note').textContent = `YOLO looked at this picture in ${(ms / 1000).toFixed(1)} seconds, on this laptop.`;
 }
 video.addEventListener('seeked', look_); video.addEventListener('loadeddata', () => { recent = []; if (ready) look_(); });
-const play = async () => { startWorker(); running = true; video.playbackRate = video.src.endsWith('queue.mp4') && !video.srcObject ? 0.5 : 1; $('play').textContent = 'Stop the camera'; await video.play().catch(() => {}); look_(); };
+const play = async () => { startWorker(); running = true; video.playbackRate = video.src.includes('/media/') && !video.srcObject ? 0.5 : 1; $('play').textContent = 'Stop the camera'; await video.play().catch(() => {}); look_(); };
 $('play').onclick = () => { if (running) { running = false; video.pause(); $('play').textContent = 'Start the camera'; } else play(); };
 const stopStream = () => { video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
-$('file').onchange = (e) => { const f = e.target.files[0]; if (!f) return; stopStream(); if (video.src.startsWith('blob:')) URL.revokeObjectURL(video.src); video.src = URL.createObjectURL(f); play(); };
-$('webcam').onclick = async () => { try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 1280 } }); stopStream(); video.srcObject = s; play(); } catch { $('seen').textContent = 'The browser did not allow the camera.'; } };
+$('file').onchange = (e) => { const f = e.target.files[0]; if (!f) return; setRoad(); stopStream(); if (video.src.startsWith('blob:')) URL.revokeObjectURL(video.src); video.src = URL.createObjectURL(f); play(); };
+$('webcam').onclick = async () => { try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 1280 } }); setRoad(); stopStream(); video.srcObject = s; play(); } catch { $('seen').textContent = 'The browser did not allow the camera.'; } };
+const ROADS_SEEN = [['lahore-crossing', 'Lahore crossing'], ['lahore-queue', 'Lahore queue'], ['islamabad', 'Islamabad'], ['karachi', 'Karachi'], ['rain', 'In the rain'], ['night', 'At night']];
+const setRoad = pick('road', ROADS_SEEN, 'lahore-crossing', (v) => { stopStream(); if (video.src.startsWith('blob:')) URL.revokeObjectURL(video.src); video.src = `media/${v}.mp4`; $('file').value = ''; play(); });
 pick('look', [['normal', 'Normal picture'], ['night', 'Make it dark'], ['fog', 'Add fog']], look, (v) => { look = v; $('boxes').style.filter = video.style.filter = LOOKS[v]; recent = []; look_(); });
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); startWorker(); } }, { rootMargin: '200px' }).observe(video);
 

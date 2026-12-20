@@ -33,7 +33,8 @@
   <section class="camera"><div class="wrap">
     <h2>What the camera sees</h2>
     <p class="lead">YOLO finds the vehicles. We add up the road space they use, not the number of lanes, because motorbikes fill every gap.</p>
-    <div class="cam"><div class="screen"><video id="video" muted loop playsinline src="media/queue.mp4"></video><canvas id="boxes"></canvas></div>
+    <div class="bar" id="road" role="group" aria-label="Choose a road"></div>
+    <div class="cam"><div class="screen"><video id="video" muted loop playsinline src="media/lahore-crossing.mp4"></video><canvas id="boxes"></canvas></div>
       <div class="read">
         <p class="label">Seen now</p><p id="seen" class="seen">Loading YOLO</p>
         <p class="label">Road space used</p><p class="seen" id="area">0 m²</p>
@@ -41,7 +42,7 @@
         <p class="urgent" id="urgent" hidden>Ambulance. This road goes first.</p><p class="small" id="speed-note"></p>
       </div></div>
     <div class="tools"><button id="play">Start the camera</button><label class="button">Use my own video<input type="file" id="file" accept="video/*"></label><button id="webcam">Use this laptop’s camera</button><div class="bar" id="look" role="group" aria-label="Make the picture worse"></div></div>
-    <p class="note">The sample clip is from New York (Mixkit, free licence). Load a clip from your own road to test it. This ready-made YOLO model knows cars, motorbikes, buses and trucks. It does not know rickshaws or donkey carts yet. The video stays on this laptop.</p>
+    <p class="note">The sample clips show real roads in Pakistan (Pexels, free licence). Our YOLO was not trained on them. Load a clip from your own road to test it. We trained this YOLO model on photos of mixed traffic, many from Pakistan. It knows cars, motorbikes, rickshaws, buses, trucks, donkey carts and ambulances, but it still misses some, mostly small or hidden ones. The video stays on this laptop.</p>
   </div></section>
 
   <section class="wrap results">

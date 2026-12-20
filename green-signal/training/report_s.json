@@ -1,0 +1,367 @@
+{
+ "model": "yolox_s",
+ "classes": [
+  "bicycle",
+  "bus",
+  "car",
+  "donkey_cart",
+  "motorcycle",
+  "qingqi",
+  "auto_rickshaw",
+  "truck",
+  "ambulance"
+ ],
+ "photos_trained_on": 3491,
+ "photos_seen": 73504,
+ "minutes": 45.0,
+ "val": {
+  "bicycle": {
+   "real": 60,
+   "ap50": 0.631,
+   "conf": 0.259,
+   "precision": 0.651,
+   "recall": 0.683
+  },
+  "bus": {
+   "real": 102,
+   "ap50": 0.575,
+   "conf": 0.496,
+   "precision": 0.766,
+   "recall": 0.48
+  },
+  "car": {
+   "real": 2415,
+   "ap50": 0.807,
+   "conf": 0.351,
+   "precision": 0.837,
+   "recall": 0.747
+  },
+  "donkey_cart": {
+   "real": 61,
+   "ap50": 0.866,
+   "conf": 0.275,
+   "precision": 0.898,
+   "recall": 0.869
+  },
+  "motorcycle": {
+   "real": 1210,
+   "ap50": 0.665,
+   "conf": 0.251,
+   "precision": 0.745,
+   "recall": 0.668
+  },
+  "qingqi": {
+   "real": 116,
+   "ap50": 0.333,
+   "conf": 0.046,
+   "precision": 0.483,
+   "recall": 0.483
+  },
+  "auto_rickshaw": {
+   "real": 773,
+   "ap50": 0.731,
+   "conf": 0.327,
+   "precision": 0.737,
+   "recall": 0.714
+  },
+  "truck": {
+   "real": 237,
+   "ap50": 0.518,
+   "conf": 0.294,
+   "precision": 0.617,
+   "recall": 0.511
+  },
+  "ambulance": {
+   "real": 158,
+   "ap50": 0.742,
+   "conf": 0.356,
+   "precision": 0.765,
+   "recall": 0.785
+  }
+ },
+ "conf": {
+  "bicycle": 0.259,
+  "bus": 0.496,
+  "car": 0.351,
+  "donkey_cart": 0.275,
+  "motorcycle": 0.251,
+  "qingqi": 0.046,
+  "auto_rickshaw": 0.327,
+  "truck": 0.294,
+  "ambulance": 0.356
+ },
+ "test_pk_640": {
+  "bicycle": {
+   "real": 52,
+   "ap50": 0.039,
+   "conf": 0.259,
+   "precision": 0.109,
+   "recall": 0.115
+  },
+  "bus": {
+   "real": 53,
+   "ap50": 0.225,
+   "conf": 0.496,
+   "precision": 0.615,
+   "recall": 0.151
+  },
+  "car": {
+   "real": 2063,
+   "ap50": 0.721,
+   "conf": 0.351,
+   "precision": 0.742,
+   "recall": 0.677
+  },
+  "donkey_cart": {
+   "real": 9,
+   "ap50": 0.004,
+   "conf": 0.275,
+   "precision": 0.0,
+   "recall": 0.0
+  },
+  "motorcycle": {
+   "real": 1267,
+   "ap50": 0.596,
+   "conf": 0.251,
+   "precision": 0.818,
+   "recall": 0.497
+  },
+  "qingqi": {
+   "real": 26,
+   "ap50": 0.072,
+   "conf": 0.046,
+   "precision": 0.111,
+   "recall": 0.308
+  },
+  "auto_rickshaw": {
+   "real": 332,
+   "ap50": 0.379,
+   "conf": 0.327,
+   "precision": 0.738,
+   "recall": 0.322
+  },
+  "truck": {
+   "real": 139,
+   "ap50": 0.274,
+   "conf": 0.294,
+   "precision": 0.35,
+   "recall": 0.309
+  }
+ },
+ "ready_made_640": {
+  "bicycle": {
+   "real": 52,
+   "ap50": 0.051,
+   "conf": 0.253,
+   "precision": 0.078,
+   "recall": 0.212
+  },
+  "bus": {
+   "real": 53,
+   "ap50": 0.308,
+   "conf": 0.63,
+   "precision": 0.609,
+   "recall": 0.264
+  },
+  "car": {
+   "real": 2063,
+   "ap50": 0.737,
+   "conf": 0.355,
+   "precision": 0.83,
+   "recall": 0.647
+  },
+  "donkey_cart": {
+   "real": 9,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "motorcycle": {
+   "real": 1267,
+   "ap50": 0.468,
+   "conf": 0.143,
+   "precision": 0.784,
+   "recall": 0.433
+  },
+  "qingqi": {
+   "real": 26,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "auto_rickshaw": {
+   "real": 332,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "truck": {
+   "real": 139,
+   "ap50": 0.242,
+   "conf": 0.566,
+   "precision": 0.319,
+   "recall": 0.331
+  }
+ },
+ "count_640": {
+  "real_per_photo": 9.23,
+  "found_per_photo": 7.37,
+  "wrong_by": 2.51
+ },
+ "test_ambulance_640": {
+  "photos": 107,
+  "real": 150,
+  "ap50": 0.899,
+  "conf": 0.356,
+  "precision": 0.888,
+  "recall": 0.9
+ },
+ "test_donkey_cart_640": {
+  "photos": 117,
+  "real": 127,
+  "ap50": 0.935,
+  "conf": 0.275,
+  "precision": 0.887,
+  "recall": 0.929
+ },
+ "test_pk_416": {
+  "bicycle": {
+   "real": 52,
+   "ap50": 0.009,
+   "conf": 0.259,
+   "precision": 0.04,
+   "recall": 0.038
+  },
+  "bus": {
+   "real": 53,
+   "ap50": 0.141,
+   "conf": 0.496,
+   "precision": 0.4,
+   "recall": 0.113
+  },
+  "car": {
+   "real": 2063,
+   "ap50": 0.596,
+   "conf": 0.351,
+   "precision": 0.724,
+   "recall": 0.551
+  },
+  "donkey_cart": {
+   "real": 9,
+   "ap50": 0.005,
+   "conf": 0.275,
+   "precision": 0.0,
+   "recall": 0.0
+  },
+  "motorcycle": {
+   "real": 1267,
+   "ap50": 0.452,
+   "conf": 0.251,
+   "precision": 0.773,
+   "recall": 0.387
+  },
+  "qingqi": {
+   "real": 26,
+   "ap50": 0.085,
+   "conf": 0.046,
+   "precision": 0.145,
+   "recall": 0.346
+  },
+  "auto_rickshaw": {
+   "real": 332,
+   "ap50": 0.283,
+   "conf": 0.327,
+   "precision": 0.627,
+   "recall": 0.253
+  },
+  "truck": {
+   "real": 139,
+   "ap50": 0.21,
+   "conf": 0.294,
+   "precision": 0.286,
+   "recall": 0.245
+  }
+ },
+ "ready_made_416": {
+  "bicycle": {
+   "real": 52,
+   "ap50": 0.02,
+   "conf": 0.098,
+   "precision": 0.052,
+   "recall": 0.192
+  },
+  "bus": {
+   "real": 53,
+   "ap50": 0.221,
+   "conf": 0.535,
+   "precision": 0.458,
+   "recall": 0.208
+  },
+  "car": {
+   "real": 2063,
+   "ap50": 0.589,
+   "conf": 0.311,
+   "precision": 0.796,
+   "recall": 0.52
+  },
+  "donkey_cart": {
+   "real": 9,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "motorcycle": {
+   "real": 1267,
+   "ap50": 0.313,
+   "conf": 0.146,
+   "precision": 0.733,
+   "recall": 0.305
+  },
+  "qingqi": {
+   "real": 26,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "auto_rickshaw": {
+   "real": 332,
+   "ap50": 0,
+   "conf": 0.5,
+   "precision": 0,
+   "recall": 0
+  },
+  "truck": {
+   "real": 139,
+   "ap50": 0.161,
+   "conf": 0.375,
+   "precision": 0.216,
+   "recall": 0.288
+  }
+ },
+ "count_416": {
+  "real_per_photo": 9.23,
+  "found_per_photo": 6.18,
+  "wrong_by": 3.3
+ },
+ "test_ambulance_416": {
+  "photos": 107,
+  "real": 150,
+  "ap50": 0.887,
+  "conf": 0.356,
+  "precision": 0.89,
+  "recall": 0.86
+ },
+ "test_donkey_cart_416": {
+  "photos": 117,
+  "real": 127,
+  "ap50": 0.954,
+  "conf": 0.275,
+  "precision": 0.901,
+  "recall": 0.929
+ }
+}

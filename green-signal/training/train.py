@@ -8,7 +8,9 @@ SIZE, SMOKE, MINUTES, T0 = sys.argv[1], os.environ.get('SMOKE') == '1', float(os
 torch.backends.cudnn.benchmark = True; torch.manual_seed(3)
 def say(*a): print(f'{SIZE:4s} [{(time.time() - T0) / 60:5.1f} min]', *a, flush=True)
 TMP, OUT = '/kaggle/tmp/green_signal', '/kaggle/working'
-D = json.load(open(f'{TMP}/index.json'))
+R2 = os.environ.get('ROUND') == '2'   # round 2 continues from round 1, with pictures from real traffic cameras
+TAG = f'{SIZE}_r2' if R2 else SIZE
+D = json.load(open(f"{TMP}/{'index2' if R2 else 'index'}.json"))
 NAMES, ITEMS, NC = D['names'], D['items'], len(D['names'])
 # In the second Pakistani set the big YOLO called motorbike riders seen from above "bicycle". We saw this on the label sheets.
 for i in ITEMS:
@@ -112,7 +114,7 @@ mean = lambda r: float(np.mean([v['ap50'] for v in r.values()]))
 if __name__ == '__main__':
     pick = lambda split, *srcs: [i for i in ITEMS if i['split'] == split and i['src'] in srcs]
     holds = lambda items, c: [i for i in items if any(b[0] == NAMES.index(c) for b in i['boxes'])]
-    VAL, TEST = pick('val', 'pk', 'amb', 'oi'), pick('test', 'pk')
+    VAL, TEST, CAM = pick('val', 'pk', 'amb', 'oi', 'cam'), pick('test', 'pk'), pick('test', 'cam')
     TEST_AMB, TEST_CART = holds(pick('test', 'amb', 'oi'), 'ambulance'), holds(pick('test', 'oi'), 'donkey_cart')
     say('train', len(TRAIN), 'val', len(VAL), 'test', len(TEST), 'ambulance test', len(TEST_AMB), 'cart test', len(TEST_CART))
 
@@ -120,6 +122,7 @@ if __name__ == '__main__':
     near = [1, 5, 2, 7, 3, 3, 7, 7, 7]   # start each class from the most similar one the ready-made model knows
     for k in list(sd):
         if 'cls_preds' in k: sd[k] = sd[k][near].clone()
+    if R2: sd = torch.load(f'{OUT}/green_signal_{SIZE}.pth', map_location='cpu')['model']
     m.load_state_dict(sd); m.cuda().train()
     ema = copy.deepcopy(m).eval()
     for p in ema.parameters(): p.requires_grad_(False)
@@ -127,11 +130,14 @@ if __name__ == '__main__':
     ids = {id(p) for p in norm}
     bias = [p for n, p in m.named_parameters() if n.endswith('bias') and id(p) not in ids]
     ids |= {id(p) for p in bias}
-    LR = .0035
+    LR = .0018 if R2 else .0035
     opt = torch.optim.SGD([dict(params=norm), dict(params=bias), dict(params=[p for p in m.parameters() if id(p) not in ids], weight_decay=5e-4)], lr=LR, momentum=.9, nesterov=True)
     scaler = torch.amp.GradScaler('cuda')
     load = torch.utils.data.DataLoader(Data(), BATCH, num_workers=2, pin_memory=True, drop_last=True, worker_init_fn=seed, prefetch_factor=6)
     start, seen, res, run, best, nextval = time.time(), 0, RES, [], (-1, None), .25
+    if R2:   # keep round 1 if round 2 does not beat it
+        r = score(VAL, detect(ema, VAL, 640)); best = (mean(r), copy.deepcopy(ema.state_dict())); say(f'VAL before round 2 {best[0]:.3f} |', short(r))
+        before = copy.deepcopy(ema); start = time.time()
     for it, (x, y) in enumerate(load):
         prog = it / (TOTAL // BATCH) if SMOKE else (time.time() - start) / 60 / MINUTES
         if prog >= 1: break
@@ -153,7 +159,7 @@ if __name__ == '__main__':
                 else: a.copy_(b)
         if it % (5 if SMOKE else 200) == 0: say(f'progress {prog:.0%} seen {seen} loss {np.mean(run[-200:]):.2f} speed {seen / (time.time() - start):.0f} photos/s')
         if prog >= nextval:
-            r = score(VAL, detect(ema, VAL, 640)); nextval += .15
+            r = score(VAL, detect(ema, VAL, 640)); nextval += .25 if R2 else .15
             say(f'VAL mean AP50 {mean(r):.3f} |', short(r))
             if mean(r) > best[0]: best = (mean(r), copy.deepcopy(ema.state_dict()))
     minutes = round((time.time() - start) / 60, 1)
@@ -162,7 +168,7 @@ if __name__ == '__main__':
 
     # The confidence limits come from VAL. The TEST photos are only used here, once.
     cuts = {k: v['conf'] for k, v in r.items()}
-    report = dict(model=f'yolox_{SIZE}', classes=NAMES, photos_trained_on=len(TRAIN), photos_seen=seen, minutes=minutes, val=r, conf=cuts)
+    report = dict(model=f'yolox_{SIZE}', classes=NAMES, photos_trained_on=len(TRAIN), photos_seen=seen, minutes=minutes, round=2 if R2 else 1, val=r, conf=cuts)
     base, to = load_coco(build(SIZE, 80), SIZE).cuda().eval(), {1: 0, 2: 2, 3: 4, 5: 1, 7: 7}
     for res in (640, 416):
         dets = detect(ema, TEST, res)
@@ -174,8 +180,13 @@ if __name__ == '__main__':
         for nm, s in (('ambulance', TEST_AMB), ('donkey_cart', TEST_CART)):
             if s: report[f'test_{nm}_{res}'] = dict(photos=len(s), **score(s, detect(ema, s, res), cuts).get(nm, {})); say(f'test {nm} {res}:', report[f'test_{nm}_{res}'])
 
+    if CAM:
+        for res in (640, 416):
+            for k, net, t in (('cameras_ready_made', base, to), ('cameras_round1', before, None), ('cameras_round2', ema, None)):
+                report[f'{k}_{res}'] = score(CAM, detect(net, CAM, res, t), None if net is base else cuts); say(f'{k}_{res}', f"{mean(report[f'{k}_{res}']):.3f} |", short(report[f'{k}_{res}']))
+
     rows = []
-    for i in random.Random(5).sample(TEST, min(8, len(TEST))) + TEST_CART[:2] + TEST_AMB[:2]:
+    for i in random.Random(5).sample(TEST, min(8, len(TEST))) + TEST_CART[:2] + TEST_AMB[:2] + CAM[:3]:
         im = pixels(i)
         for x in detect(ema, [i], 640)[0]:
             n, p = NAMES[int(x[5])], [int(v) for v in x[:4]]
@@ -183,15 +194,15 @@ if __name__ == '__main__':
         r_, c = min(640 / im.shape[1], 400 / im.shape[0]), np.zeros((400, 640, 3), np.uint8)
         s = cv2.resize(im, None, fx=r_, fy=r_)[:400, :640]; c[:s.shape[0], :s.shape[1]] = s; rows.append(c)
     rows += [np.zeros((400, 640, 3), np.uint8)] * (-len(rows) % 3)
-    cv2.imwrite(f'{OUT}/seen_by_{SIZE}.jpg', np.vstack([np.hstack(rows[i:i + 3]) for i in range(0, len(rows), 3)]))
+    cv2.imwrite(f'{OUT}/seen_by_{TAG}.jpg', np.vstack([np.hstack(rows[i:i + 3]) for i in range(0, len(rows), 3)]))
 
     # Save for the web page. Same layout as the ready-made YOLOX files, only with 9 classes.
     import onnxruntime as ort
-    ema.cpu().float().eval(); torch.save({'model': ema.state_dict(), 'names': NAMES}, f'{OUT}/green_signal_{SIZE}.pth')
-    json.dump(report, open(f'{OUT}/report_{SIZE}.json', 'w'), indent=1)
+    ema.cpu().float().eval(); torch.save({'model': ema.state_dict(), 'names': NAMES}, f'{OUT}/green_signal_{TAG}.pth')
+    json.dump(report, open(f'{OUT}/report_{TAG}.json', 'w'), indent=1)
     ema.head.decode_in_inference = False
     for res in (416, 640):
-        f, x = f'{OUT}/green_signal_{SIZE}_{res}.onnx', torch.rand(1, 3, res, res) * 255
+        f, x = f'{OUT}/green_signal_{TAG}_{res}.onnx', torch.rand(1, 3, res, res) * 255
         torch.onnx.export(ema, x, f, input_names=['images'], output_names=['output'], opset_version=13, do_constant_folding=True, dynamo=False)
         a = ort.InferenceSession(f, providers=['CPUExecutionProvider']).run(None, {'images': x.numpy()})[0]
         with torch.no_grad(): say(os.path.basename(f), a.shape, 'difference from the trained model', float(np.abs(a - ema(x).numpy()).max()))
