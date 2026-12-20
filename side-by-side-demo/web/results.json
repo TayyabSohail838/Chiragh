@@ -1,0 +1,54 @@
+{
+ "school_in": {
+  "timer": 72.2,
+  "expert": 19.7,
+  "expertGreen": "7/7/23/7",
+  "ai": 17.3,
+  "aiMiss30": 19.4,
+  "aiMiss50": 24.3,
+  "aiBetterInRuns": "10/10",
+  "longestRedTimer": 108,
+  "longestRedAi": 117,
+  "emptyGreenMinutesTimer": 23,
+  "emptyGreenMinutesAi": 10
+ },
+ "school_out": {
+  "timer": 67,
+  "expert": 20,
+  "expertGreen": "23/7/7/7",
+  "ai": 17.4,
+  "aiMiss30": 19.6,
+  "aiMiss50": 23.9,
+  "aiBetterInRuns": "10/10",
+  "longestRedTimer": 108,
+  "longestRedAi": 125,
+  "emptyGreenMinutesTimer": 23,
+  "emptyGreenMinutesAi": 10
+ },
+ "rush": {
+  "timer": 46.9,
+  "expert": 33.3,
+  "expertGreen": "15/15/15/15",
+  "ai": 25.9,
+  "aiMiss30": 27.8,
+  "aiMiss50": 36.1,
+  "aiBetterInRuns": "10/10",
+  "longestRedTimer": 108,
+  "longestRedAi": 91,
+  "emptyGreenMinutesTimer": 7,
+  "emptyGreenMinutesAi": 1
+ },
+ "night": {
+  "timer": 41.2,
+  "expert": 18.4,
+  "expertGreen": "7/13/7/13",
+  "ai": 11.3,
+  "aiMiss30": 11.8,
+  "aiMiss50": 13,
+  "aiBetterInRuns": "10/10",
+  "longestRedTimer": 108,
+  "longestRedAi": 141,
+  "emptyGreenMinutesTimer": 41,
+  "emptyGreenMinutesAi": 17
+ }
+}
