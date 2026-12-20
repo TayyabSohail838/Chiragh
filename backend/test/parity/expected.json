@@ -1,0 +1,122 @@
+[
+ {
+  "file": "Training_IDRiD_001.jpg",
+  "grade": 3,
+  "refer": 0.9757727980613708,
+  "quality": 0.9994630813598633
+ },
+ {
+  "file": "Training_IDRiD_002.jpg",
+  "grade": 3,
+  "refer": 0.9784818291664124,
+  "quality": 0.9987492561340332
+ },
+ {
+  "file": "Training_IDRiD_003.jpg",
+  "grade": 2,
+  "refer": 0.9703139662742615,
+  "quality": 0.9998968839645386
+ },
+ {
+  "file": "Training_IDRiD_004.jpg",
+  "grade": 3,
+  "refer": 0.9812887907028198,
+  "quality": 0.9991172552108765
+ },
+ {
+  "file": "Training_IDRiD_005.jpg",
+  "grade": 4,
+  "refer": 0.9791544675827026,
+  "quality": 0.9995730519294739
+ },
+ {
+  "file": "Training_IDRiD_006.jpg",
+  "grade": 4,
+  "refer": 0.9746439456939697,
+  "quality": 0.9997524619102478
+ },
+ {
+  "file": "Training_IDRiD_007.jpg",
+  "grade": 4,
+  "refer": 0.9891220331192017,
+  "quality": 0.9914834499359131
+ },
+ {
+  "file": "Training_IDRiD_008.jpg",
+  "grade": 4,
+  "refer": 0.9832355976104736,
+  "quality": 0.9988031387329102
+ },
+ {
+  "file": "Training_IDRiD_009.jpg",
+  "grade": 3,
+  "refer": 0.967691957950592,
+  "quality": 0.9989603757858276
+ },
+ {
+  "file": "Training_IDRiD_016.jpg",
+  "grade": 2,
+  "refer": 0.9669346809387207,
+  "quality": 0.9996873140335083
+ },
+ {
+  "file": "Training_IDRiD_018.jpg",
+  "grade": 2,
+  "refer": 0.9799686670303345,
+  "quality": 0.9996975660324097
+ },
+ {
+  "file": "Training_IDRiD_019.jpg",
+  "grade": 2,
+  "refer": 0.9632265567779541,
+  "quality": 0.9992550611495972
+ },
+ {
+  "file": "Training_IDRiD_021.jpg",
+  "grade": 1,
+  "refer": 0.9626791477203369,
+  "quality": 0.9999550580978394
+ },
+ {
+  "file": "Training_IDRiD_079.jpg",
+  "grade": 1,
+  "refer": 0.9693524837493896,
+  "quality": 0.9998586177825928
+ },
+ {
+  "file": "Training_IDRiD_105.jpg",
+  "grade": 1,
+  "refer": 0.9754735231399536,
+  "quality": 0.9997550249099731
+ },
+ {
+  "file": "Training_IDRiD_118.jpg",
+  "grade": 0,
+  "refer": 0.966925323009491,
+  "quality": 0.9995555877685547
+ },
+ {
+  "file": "Training_IDRiD_138.jpg",
+  "grade": 0,
+  "refer": 0.9612859487533569,
+  "quality": 0.9999160766601562
+ },
+ {
+  "file": "Training_IDRiD_139.jpg",
+  "grade": 0,
+  "refer": 0.8782596588134766,
+  "quality": 0.9999839067459106
+ },
+ {
+  "file": "Training_IDRiD_140.jpg",
+  "grade": 0,
+  "refer": 0.23355349898338318,
+  "quality": 0.9999881982803345
+ },
+ {
+  "file": "Training_IDRiD_194.jpg",
+  "grade": 1,
+  "refer": 0.2875841557979584,
+  "quality": 0.9996606111526489
+ }
+]

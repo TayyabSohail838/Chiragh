@@ -280,3 +280,25 @@ test('emergency: alert, supervisor takes over, old booking is reported to the ho
   await call('lhw', 'POST', `/referrals/${referralId}/close`, { seen: true });
   assert.equal(await mine('doc'), undefined);
 });
+
+test('offline records keep their real time, and emergency steps sync by triage id and can be repeated', async () => {
+  const patientId = randomUUID(), triageId = randomUUID(), at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const items: any[] = [
+    { type: 'patient', data: { ...person, id: patientId, recordedAt: at(95) } },
+    { type: 'triage', patientId, data: { id: triageId, symptoms: ['chest_pain'], symptomsConfirmed: true, recordedAt: at(90) } },
+    { type: 'step', data: { id: randomUUID(), step: 'on_the_way', triageId, at: at(80) } },
+  ];
+  const sync = async (who: string, list: any[]) => (await call(who, 'POST', '/sync', { items: list })).body.results;
+  assert.ok((await sync('lhw', items)).every((r: any) => r.ok));
+  const mine = async () => (await call('doc', 'GET', '/alerts')).body.find((a: any) => a.patientId === patientId);
+  const alert = await mine();
+  assert.ok(alert.overdue && alert.minutesWaiting >= 89 && alert.onTheWayAt, 'a late emergency must reach the supervisor at once');
+  assert.equal((await sync('tech', [{ type: 'step', data: { id: randomUUID(), step: 'arrived', triageId, at: at(1) } }]))[0].ok, false, 'another worker cannot use this triage');
+  const arrived = { type: 'step', data: { id: randomUUID(), step: 'arrived', triageId, at: at(30) } };
+  for (let i = 0; i < 2; i++) assert.ok((await sync('lhw', [...items, arrived])).every((r: any) => r.ok));
+  assert.equal(await mine(), undefined);
+  assert.equal((await call('lhw', 'GET', `/patients/${patientId}`)).body.triages.length, 1);
+  const future = randomUUID();
+  await sync('lhw', [{ type: 'patient', data: { ...person, id: future, recordedAt: '2099-01-01T00:00:00Z' } }]);
+  assert.ok(Date.parse((await call('lhw', 'GET', `/patients/${future}`)).body.createdAt) <= Date.now());
+});

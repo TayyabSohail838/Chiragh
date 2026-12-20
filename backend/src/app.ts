@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
 import { extname, join } from 'node:path';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
@@ -9,7 +10,7 @@ import Fastify from 'fastify';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { type User, allow, checkPassword, hashPassword, login, logout } from './auth.ts';
-import { HttpError, PatientBody, TriageBody, createPatient, createTriage, getPatient, openReferral, remind, scope, showPatient } from './care.ts';
+import { HttpError, PatientBody, TriageBody, createPatient, createTriage, getPatient, happenedAt, openReferral, remind, scope, showPatient } from './care.ts';
 import { type Row, type Store, type Vault, newId, now } from './db.ts';
 import { findSymptoms } from './symptoms.ts';
 import { CLINICALLY_APPROVED, RULES_VERSION } from './triage.ts';
@@ -35,7 +36,7 @@ const showPhoto = (r: Row) => ({
 const showReferral = (r: Row) => ({
   id: r.id, patientId: r.patient_id, patientCode: r.code, source: r.source, urgency: r.urgency, reason: r.reason, status: r.status,
   appointmentAt: r.appointment_at, place: r.place, barrier: r.barrier, outcomeNote: r.outcome_note, seenAt: r.seen_at, createdAt: r.created_at,
-  onTheWayAt: r.on_the_way_at, handledAt: r.handled_at,
+  urgentAt: r.urgent_at, onTheWayAt: r.on_the_way_at, handledAt: r.handled_at,
   // A booking replaced by an emergency. Someone must tell the hospital.
   replacedBooking: r.old_appointment_at ? { appointmentAt: r.old_appointment_at, place: r.old_place, hospitalToldAt: r.hospital_told_at } : null,
 });
@@ -148,13 +149,25 @@ export async function buildApp({ db, vault, model, photoDir, webDir, corsOrigins
 
   // Receives records saved offline. Each item succeeds or fails alone, and sending the same item twice is safe.
   const SyncBody = z.object({
-    items: z.array(z.object({ type: z.enum(['patient', 'triage']), patientId: z.uuid().optional(), data: z.looseObject({ id: z.uuid() }) })).max(200),
+    items: z.array(z.object({ type: z.enum(['patient', 'triage', 'step']), patientId: z.uuid().optional(), data: z.looseObject({ id: z.uuid() }) })).max(200),
   });
+  // A step in an emergency, saved offline. The phone may know only the triage, because the server makes the referral.
+  const StepBody = z.object({
+    id: z.uuid(), step: z.enum(['on_the_way', 'arrived', 'hospital_told']), at: z.iso.datetime({ offset: true }),
+    referralId: z.uuid().optional(), triageId: z.uuid().optional(),
+  });
+  const saveStep = (u: User, data: unknown) => {
+    const b = StepBody.parse(data);
+    const id = b.referralId ?? db.get('SELECT referral_id FROM triages WHERE id = ? AND created_by = ?', b.triageId ?? '', u.id)?.referral_id;
+    const r = getReferral(u, { id });
+    if (r.status === 'open' || r.status === 'booked') takeStep(u, r, b.step, happenedAt(b.at)); // Otherwise it is already finished.
+  };
   app.post('/sync', field, async (req) => ({
     results: SyncBody.parse(req.body).items.map((item) => {
       const id = item.data.id;
       try {
         if (item.type === 'patient') return { id, ok: true, code: db.tx(() => createPatient(db, vault, req.user, PatientBody.parse(item.data))).code as string };
+        if (item.type === 'step') { db.tx(() => saveStep(req.user, item.data)); return { id, ok: true }; }
         return { ok: true, ...db.tx(() => createTriage(db, req.user, item.patientId ?? '', TriageBody.parse(item.data))), id };
       } catch (e) {
         if (e instanceof z.ZodError) return { id, ok: false, retry: false, error: e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
@@ -262,6 +275,15 @@ export async function buildApp({ db, vault, model, photoDir, webDir, corsOrigins
   const clearReminders = (u: User, referralId: string, note: string) =>
     db.run('UPDATE reminders SET done_at = ?, done_by = ?, note = ? WHERE referral_id = ? AND done_at IS NULL', now(), u.id, note, referralId);
 
+  const takeStep = (u: User, r: Row, step: 'on_the_way' | 'arrived' | 'hospital_told' | 'handled', at: string) => {
+    if (step === 'arrived') {
+      db.run("UPDATE referrals SET status = 'seen', seen_at = ?, updated_at = ? WHERE id = ?", at, now(), r.id);
+      clearReminders(u, r.id, 'Referral closed');
+    } else if (step === 'handled') db.run('UPDATE referrals SET handled_by = ?, handled_at = ?, updated_at = ? WHERE id = ?', u.id, at, now(), r.id);
+    else db.run(`UPDATE referrals SET ${step === 'on_the_way' ? 'on_the_way_at' : 'hospital_told_at'} = ?, updated_at = ? WHERE id = ?`, at, now(), r.id);
+    db.audit(u.id, `referral_${step}`, r.id);
+  };
+
   app.get('/referrals', care, async (req, reply) => {
     const { status, limit, offset } = Page.extend({ status: z.enum(['active', 'all']).default('active') }).parse(req.query), [where, v] = scope(req.user);
     const from = `FROM referrals r JOIN patients p ON p.id = r.patient_id WHERE ${where} ${status === 'active' ? "AND r.status IN ('open','booked')" : ''}`;
@@ -326,11 +348,7 @@ export async function buildApp({ db, vault, model, photoDir, webDir, corsOrigins
     const r = getActive(req.user, req.params);
     if (step === 'handled' && req.user.role !== 'doctor') throw new HttpError(403, 'Only a doctor can take over an alert.');
     if (step === 'hospital_told' && !r.old_appointment_at) throw new HttpError(409, 'There is no old booking to cancel.');
-    db.tx(() => {
-      if (step === 'handled') db.run('UPDATE referrals SET handled_by = ?, handled_at = ?, updated_at = ? WHERE id = ?', req.user.id, now(), now(), r.id);
-      else db.run(`UPDATE referrals SET ${step === 'on_the_way' ? 'on_the_way_at' : 'hospital_told_at'} = ?, updated_at = ? WHERE id = ?`, now(), now(), r.id);
-      db.audit(req.user.id, `referral_${step}`, r.id);
-    });
+    db.tx(() => takeStep(req.user, r, step, now()));
     return showReferral(getReferral(req.user, req.params));
   });
 
@@ -386,15 +404,29 @@ export async function buildApp({ db, vault, model, photoDir, webDir, corsOrigins
 
   // ---- The app screens. Only files that exist when the server starts can be requested.
   if (webDir) {
-    const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+    const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    const urls: string[] = [], read: (() => Promise<string | Buffer>)[] = [];
+    const serve = (url: string, type: string, get: () => Promise<string | Buffer>) => {
+      if (url !== '/sw.js') { urls.push(url); read.push(get); }
+      app.get(url, { config: { rateLimit: false } }, async (_req, reply) =>
+        reply.type(type).header('Cache-Control', 'no-cache').header('X-Content-Type-Options', 'nosniff').header('Referrer-Policy', 'no-referrer')
+          .header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'").send(await get()));
+    };
     for (const f of readdirSync(webDir, { recursive: true, withFileTypes: true })) {
       const type = TYPES[extname(f.name)];
       if (!f.isFile() || !type) continue;
       const path = join(f.parentPath, f.name), url = path.slice(webDir.length).replaceAll('\\', '/');
-      app.get(url === '/index.html' ? '/' : url, { config: { rateLimit: false } }, async (_req, reply) =>
-        reply.type(type).header('Cache-Control', 'no-cache').header('X-Content-Type-Options', 'nosniff').header('Referrer-Policy', 'no-referrer')
-          .header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'").send(await readFile(path)));
+      if (url !== '/sw.js') serve(url === '/index.html' ? '/' : url, type, () => readFile(path));
     }
+    // The phone decides offline with exactly the same rules as the server: these two files are the source, without the types.
+    for (const name of ['triage', 'symptoms'])
+      serve(`/${name}.js`, TYPES['.js']!, async () => stripTypeScriptTypes(await readFile(join(import.meta.dirname, `${name}.ts`), 'utf8')));
+    // The offline copy on the phone is replaced as soon as any file changes.
+    serve('/sw.js', TYPES['.js']!, async () => {
+      const hash = createHash('sha256');
+      for (const get of read) hash.update(await get());
+      return (await readFile(join(webDir, 'sw.js'), 'utf8')).replace('__VERSION__', hash.digest('hex').slice(0, 16)).replace("'__FILES__'", JSON.stringify(urls));
+    });
   }
 
   return app;

@@ -11,6 +11,10 @@ export class HttpError extends Error {
 
 const thisYear = () => new Date().getFullYear();
 
+/** When it really happened, for records saved offline. A wrong phone clock can't put it in the future or more than 30 days back. */
+export const happenedAt = (t: string | undefined) => new Date(Math.min(Date.now(), Math.max(Date.now() - 30 * 864e5, t ? Date.parse(t) : Date.now()))).toISOString();
+const RecordedAt = z.iso.datetime({ offset: true }).optional();
+
 export const PatientBody = z.strictObject({
   id: z.uuid().optional(), // Made on the phone, so a record saved offline is never stored twice.
   name: z.string().trim().min(1).max(120).optional(),
@@ -20,6 +24,7 @@ export const PatientBody = z.strictObject({
   knownDiabetes: z.boolean(),
   consentCare: z.literal(true, { error: 'Consent is needed before saving a patient.' }),
   consentResearch: z.boolean().default(false),
+  recordedAt: RecordedAt,
 });
 
 export const TriageBody = z.strictObject({
@@ -30,6 +35,7 @@ export const TriageBody = z.strictObject({
   glucoseMgDl: z.number().min(10).max(1000).optional(),
   symptoms: z.array(z.enum(SYMPTOMS)).max(SYMPTOMS.length),
   checks: z.partialRecord(z.enum(CHECKS), z.boolean()).optional(),
+  recordedAt: RecordedAt,
   symptomsConfirmed: z.literal(true, { error: 'The health worker must confirm the symptoms first.' }),
 });
 
@@ -66,7 +72,7 @@ export function createPatient(db: Store, vault: Vault, u: User, b: z.infer<typeo
     if (old.created_by !== u.id) throw new HttpError(409, 'This patient ID is already in use.');
     return old;
   }
-  const id = b.id ?? newId(), t = now();
+  const id = b.id ?? newId(), t = happenedAt(b.recordedAt);
   db.insert('patients', {
     id, code: newCode(db), name_enc: vault.sealText(b.name), phone_enc: vault.sealText(b.phone), birth_year: b.birthYear, sex: b.sex,
     district: u.district, known_diabetes: b.knownDiabetes ? 1 : 0, consent_care_at: t, consent_research_at: b.consentResearch ? t : null,
@@ -87,7 +93,7 @@ export function remind(db: Store, referralId: string, kind: 'call_patient' | 'bo
  * One active referral per patient. A second reason is added to it, and urgency can only go up.
  * If urgency goes up, an existing appointment no longer fits, so the referral must be booked again.
  */
-export function openReferral(db: Store, u: User, patientId: string, source: 'triage' | 'eye_photo' | 'doctor', sourceId: string, urgency: Urgency, reason: string): string {
+export function openReferral(db: Store, u: User, patientId: string, source: 'triage' | 'eye_photo' | 'doctor', sourceId: string, urgency: Urgency, reason: string, at = now()): string {
   const firstStep = urgency === 'emergency' ? 'check_arrival' : 'book_visit';
   const old = db.get("SELECT * FROM referrals WHERE patient_id = ? AND status IN ('open','booked')", patientId);
   if (old) {
@@ -96,16 +102,16 @@ export function openReferral(db: Store, u: User, patientId: string, source: 'tri
     db.run('UPDATE referrals SET urgency = ?, reason = ?, photo_only = ?, updated_at = ? WHERE id = ?', higher ? urgency : old.urgency, reasons, old.photo_only && source === 'eye_photo' ? 1 : 0, now(), old.id);
     if (higher) {
       db.run(`UPDATE referrals SET status = 'open', urgent_at = ?, on_the_way_at = NULL, handled_by = NULL, handled_at = NULL, hospital_told_at = NULL,
-        old_appointment_at = appointment_at, old_place = place, appointment_at = NULL, place = NULL WHERE id = ?`, now(), old.id);
+        old_appointment_at = appointment_at, old_place = place, appointment_at = NULL, place = NULL WHERE id = ?`, at, old.id);
       db.run("UPDATE reminders SET done_at = ?, done_by = ?, note = 'Replaced: now more urgent' WHERE referral_id = ? AND done_at IS NULL", now(), u.id, old.id);
-      remind(db, old.id, firstStep, Date.now() + FIRST_FOLLOW_UP[urgency]);
+      remind(db, old.id, firstStep, Date.parse(at) + FIRST_FOLLOW_UP[urgency]);
       db.audit(u.id, 'referral_more_urgent', old.id);
     }
     return old.id;
   }
-  const id = newId(), t = now();
+  const id = newId(), t = at;
   db.insert('referrals', { id, patient_id: patientId, source, source_id: sourceId, photo_only: source === 'eye_photo' ? 1 : 0, urgency, reason, urgent_at: t, created_by: u.id, created_at: t, updated_at: t });
-  remind(db, id, firstStep, Date.now() + FIRST_FOLLOW_UP[urgency]);
+  remind(db, id, firstStep, Date.parse(at) + FIRST_FOLLOW_UP[urgency]);
   db.audit(u.id, 'referral_opened', id);
   return id;
 }
@@ -117,14 +123,14 @@ export function createTriage(db: Store, u: User, patientId: string, b: z.infer<t
     if (old.created_by !== u.id || old.patient_id !== p.id) throw new HttpError(409, 'This triage ID is already in use.');
     return { id: old.id as string, ...JSON.parse(old.result), referralId: old.referral_id };
   }
-  const { id: given, symptomsConfirmed: _, ...answers } = b;
+  const { id: given, symptomsConfirmed: _, recordedAt, ...answers } = b, at = happenedAt(recordedAt);
   const input = { ...answers, age: thisYear() - p.birth_year, sex: p.sex, knownDiabetes: !!p.known_diabetes };
   const result = triage(input), id = given ?? newId();
   const needsDoctor = result.actions.includes('go_to_hospital_now') || result.actions.includes('see_doctor');
-  const referralId = needsDoctor ? openReferral(db, u, p.id, 'triage', id, result.urgency, result.reasons.join('; ')) : null;
+  const referralId = needsDoctor ? openReferral(db, u, p.id, 'triage', id, result.urgency, result.reasons.join('; '), at) : null;
   db.insert('triages', {
     id, patient_id: p.id, input: JSON.stringify(input), result: JSON.stringify(result), urgency: result.urgency,
-    rules_version: result.rulesVersion, referral_id: referralId, created_by: u.id, created_at: now(),
+    rules_version: result.rulesVersion, referral_id: referralId, created_by: u.id, created_at: at,
   });
   return { id, ...result, referralId };
 }

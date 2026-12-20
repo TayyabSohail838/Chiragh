@@ -21,6 +21,10 @@ Keep a safe copy of `DATA_KEY` from `.env`. Without it, saved names, phone numbe
 ### Adding the eye model
 Copy `model.onnx` and `model.json` from the same training run into `models/`, then restart. Without a model the API still works: photos wait for a doctor and no AI result is shown.
 
+Installed now: `dr-multi-b3-v2`. Non-commercial use only. Results and limits are in `../training/DATA_AND_MODEL.md`.
+
+The photos in `test/parity` are from [IDRiD](https://ieee-dataport.org/open-access/indian-diabetic-retinopathy-image-dataset-idrid) (Porwal et al., 2018), CC BY 4.0, made smaller.
+
 ## The app screens
 
 Plain HTML, CSS and JavaScript in `../app`, with no build step. Urdu and English.
@@ -33,6 +37,15 @@ Plain HTML, CSS and JavaScript in `../app`, with no build step. Urdu and English
 | Admin | None yet |
 
 Every word is in `../app/i18n.js`. Use `../docs/doctor-and-health-worker-sheet.pdf` to have a doctor check the rules and health workers check the words.
+
+### Without internet
+
+- New patients, checks, results, red alerts and emergency steps all work offline. They are saved on the phone first and sent when the internet returns.
+- The phone uses the same rules as the server: `src/triage.ts` and `src/symptoms.ts` are sent to it as plain JavaScript. Change a rule in one place only.
+- Offline use needs **https** (or localhost). Without it the app works, but saves nothing on the phone and says so.
+- Saved data is encrypted, but anyone who can unlock the phone can open the app. Every phone needs a screen lock.
+- Signing out is refused while records are waiting. If the login expires, they are kept for the same worker.
+- A record the server refuses is shown to the worker, never deleted silently.
 
 ## Who can do what
 
@@ -90,7 +103,7 @@ Send `Authorization: Bearer <token>` on every call except `/health` and `/auth/l
 - Reading reminders and the doctor's review list page by page.
 - A check of the rules by a doctor, and of the Urdu words by health workers.
 - Alerts when the app is closed. The supervisor alert shows only while the app is open.
-- Saving checks without internet in the app. The `/sync` call is ready, but the screens don't use it yet.
+- Offline use for booking visits, eye photos and the doctor's screens. These still need internet.
 - Speech-to-text. The API takes text; the app will turn speech into text.
 - Sending SMS or WhatsApp. Reminders are a call list for staff.
 - Video calls with doctors.

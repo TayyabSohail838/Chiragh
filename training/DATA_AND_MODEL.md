@@ -26,6 +26,35 @@ The extra sets are used for training only. More data does not always help, so we
 
 > **This model can't be sold or used in a paid service**, because DDR doesn't allow commercial use. It is fine for a hackathon demo and research. The Kaggle copy of DDR says "MIT", but the authors' own page sets the data licence above.
 
+## Results (20 December 2026)
+
+Two models, same settings, tested on photos they never trained on. Brackets show the 95% range.
+
+| Test | With extra photos (**used in the app**) | DDR only |
+|---|---|---|
+| **IDRiD, India: 516 photos, independent** | | |
+| Overall score (AUC, 1.0 is perfect) | **0.958** (0.941–0.973) | 0.922 (0.897–0.946) |
+| Diseased eyes found | 98.8%: missed 4 of 323 | 98.8%: missed 4 of 323 |
+| Eyes not needing referral, correctly left alone | **50.8%** (43–58%) | 48.7% |
+| **DDR test photos: 2,556** | | |
+| Overall score (AUC) | 0.980 | 0.984 |
+| Diseased eyes found | 92.6% | 92.6% |
+| Eyes not needing referral, correctly left alone | 95.9% | 95.5% |
+| Unreadable photos caught | 99.5% | 100% |
+| Good photos sent back by mistake | 4.3% | 4.6% |
+| **DDR photos made worse to copy field conditions** | | |
+| Diseased eyes found | **87.7%** | 85.8% |
+| **Heatmap's hottest point lands on marked damage** (80 photos, chance is 31%) | 72.5% | 76.3% |
+
+**What this means**
+- The extra photos help on photos from a new place, which matters most for us. On photos like the training set they change almost nothing.
+- **Too many false alarms on a new camera.** On the Indian photos, half of the eyes that didn't need referral were flagged. If 8.6% of patients need referral, only about 1 in 6 flagged patients would really need it.
+- On poor photos the model misses about 1 in 8 diseased eyes. This is below our 90% target.
+- "Diseased" means grade 2 or higher. These are hospital photos, not phone photos from Pakistan, and nobody has tested the model on patients.
+- We picked the model after seeing both IDRiD results, so the next model needs a fresh independent test set.
+
+**Next step that would help most:** a few hundred doctor-graded photos from the exact camera we will use, to reset the referral limit. Don't reset it on IDRiD, because then IDRiD is no longer an honest test.
+
 ## Where to get more data
 
 ### Public sites

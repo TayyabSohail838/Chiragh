@@ -35,6 +35,10 @@ summary { cursor: pointer; padding-block: 10px; font-weight: 700; }
 .bar .brand { margin-inline-end: auto; font-weight: 700; text-align: start; }
 .bar .quiet { font-size: .9rem; white-space: nowrap; }
 .demo { padding: 2px 20px; background: #dbe3f1; font-size: .85rem; }
+
+.status { padding: 4px 20px; background: #fff3c4; font-size: .9rem; }
+.status .link { min-height: 32px; padding-block: 0; }
+.status.bad { background: #fbe1e4; display: grid; gap: 4px; }
 .banner { width: 100%; border: 0; border-radius: 0; background: var(--red); color: #fff; font-weight: 700; text-align: start; }
 main { max-width: 860px; margin: auto; padding: 20px 20px 64px; display: grid; gap: 20px; }
 main > * { min-width: 0; }

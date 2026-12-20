@@ -31,7 +31,7 @@ The same study found that counselling and patient tracking with automatic remind
 
 ## 2. The solution
 
-1. **Find.** The LHW asks a few questions, by Urdu voice or by tapping, and measures the waist. The app gives a diabetes risk score and checks for danger signs.
+1. **Find.** The LHW asks a few questions, by tapping pictures or typing in Urdu, and measures the waist. The app gives a diabetes risk score and checks for danger signs.
 2. **Confirm.** People at risk get a finger-prick glucose test.
 3. **Check the eyes nearby.** A trained technician visits the Basic Health Unit (BHU) with one portable eye camera shared by about 20 LHWs. The AI answers *refer*, *don't refer* or *retake photo*, and shows which area of the eye it reacted to.
 4. **Close the loop.** The app books the doctor, sends reminders, and keeps the case open until the patient is seen.
@@ -47,7 +47,7 @@ The same study found that counselling and patient tracking with automatic remind
 |---|---|---|
 | Urgent danger signs | Fixed rules, signed off by a doctor | Must be predictable and checkable |
 | Diabetes risk | RAPID, a score developed in Pakistan | Already published and simple |
-| Urdu voice | Speech-to-text, always confirmed on screen | The best tested model still got about 18% of words wrong in conversation [6] |
+| Urdu voice (not built yet) | Speech-to-text, always confirmed on screen | The best tested model still got about 18% of words wrong in conversation [6] |
 | Eye photo | AI model, with an eye doctor reviewing referrals | AI supports the doctor and does not diagnose |
 
 **RAPID score** [7]: age 40–50 = 1 point, over 50 = 3 · waist at least 80 cm (women) or 90 cm (men) = 2 · family history = 1. A score of **4 or more** means at risk.
@@ -186,42 +186,10 @@ HSIL publishes its scoring sheet: 10 criteria, 2 points each, 20 in total [13]. 
 | VistaView smartphone camera | Already studied in Karachi | Hardware only; 18.6% unreadable images |
 | Sehat Kahani telehealth | Has already worked with LHWs and online doctors [14] | Not focused on diabetic eyes. **Could be our doctor partner** |
 
-### The 3-minute pitch
+### Pitch, demo and hard questions
 
-> **(0:00 – Hook)** "In Pakistan, 34 million adults have diabetes. Nine million don't know it. Some will find out only when they start to go blind.
->
-> **(0:25 – Insight)** Health workers have already been trained to find these patients. But clinics reported that most of the people they referred never arrived. The clinic is far, the queue is long, and nobody follows up. Pakistan doesn't just have a detection problem. It has an *arrival* problem.
->
-> **(0:55 – Solution and demo)** Our app helps a Lady Health Worker find people at risk in a few minutes, in Urdu, even without internet. One portable camera then visits the local health unit. AI checks the eye and shows the doctor exactly where it looked. Then we do what others don't: we book, remind and track until the patient is seen.
->
-> **(1:45 – Business)** Health programmes and clinics pay about 500 rupees per completed screening. We estimate it costs us about 350. Patients never pay the health worker.
->
-> **(2:15 – Proof and honesty)** We have spoken to **[number]** health workers and built a working demo. We have not yet tested it on patients. That is our next step.
->
-> **(2:35 – Ask)** We need 3.2 million rupees, one district and one hospital partner to screen 1,600 people in six months. We'll be judged by one number: how many patients reached a doctor."
-
-Fill in **[number]** only with interviews you have really done.
-
-### Demo plan (under 60 seconds)
-1. Speak symptoms in Urdu; the app fills in the form and asks for confirmation.
-2. The risk score appears: "Glucose test needed."
-3. Upload a blurred eye photo; the app **refuses it** and asks for a retake. Judges remember this, because it shows safety.
-4. Upload a good photo: "Refer", with a heatmap.
-5. The doctor's screen shows the case, the booking and the reminder.
-
-Record a backup video in case the internet fails. Use sample patients only, and say so.
-
-### Hard questions to prepare
-
-| Question | Short answer |
-|---|---|
-| How accurate is it? | "On public data it scored **[our real result]**. We have no field result yet. The pilot measures that on about 1,600 patients." |
-| What if the AI misses someone? | "Every result says it isn't a diagnosis. Unclear photos are referred. Doctors also review a sample of 'don't refer' results." |
-| Why not just use a phone? | "We checked. A Karachi study with a smartphone camera missed 3 in 10, so we use a proper portable camera." |
-| LHWs are already overworked. Why would they use it? | "It's a real risk. We keep it to a few minutes, pay a small incentive, and leave the photos to a technician." |
-| How do you reach men? | "LHWs reach fewer men, so we add screening days at mosques, markets and workplaces." |
-| Who approves this? | "We'll ask DRAP, the drug and device regulator, how it classifies our software before any sale." |
-| Why won't a bigger company copy you? | "They can copy the AI. Local partnerships, trusted health workers and referral data are harder to copy." |
+- **What to say and how to run the demo:** [docs/pitch-and-demo-script.md](docs/pitch-and-demo-script.md)
+- **Slides:** [Chiragh pitch](https://claude.ai/artifact/PHwkhtRVqM7sQKzRfQRxKc) (private until shared)
 
 ## 7. Business model
 
@@ -339,11 +307,11 @@ Most of the 1,600 patients with diabetes should come from the partner's clinic. 
 
 **January**
 - [ ] Interview 10 LHWs, 3 doctors and 1 health official
-- [ ] Build the triage app demo
+- [x] Build the triage app demo
 - [ ] Request access to mBRSET (needs a training certificate)
 
 **February – March**
-- [ ] Train the first eye model on public data and record honest results
+- [x] Train the first eye model on public data and record honest results
 - [ ] Get real quotes for cameras and glucose tests; update section 7
 - [ ] Ask one eye hospital for a letter of interest
 
