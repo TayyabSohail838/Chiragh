@@ -37,9 +37,11 @@ export class Engine {
   /** Multiplies how many cars arrive. */
   demand = 1;
   max: number;
-  private done: { at: number; wait: number }[] = [];
+  private done: { at: number; wait: number; fresh: boolean }[] = [];
+  /** Times cars left the city, for the flow figure; a mode change does not clear it. */
+  private left: number[] = [];
   private since = 0;
-  /** Cars older than this were already on the road when the mode changed, so they are not counted. */
+  /** Cars older than this were already on the road at the mode change, so their waits are not averaged. */
   private countFrom = 0;
   private nextId = 1;
   private seed: number;
@@ -193,7 +195,10 @@ export class Engine {
       if (v.ambulance && this.ambulance) {
         this.arrival = { seconds: this.ambulance.age - AMBULANCE_DELAY, stopped: this.stopped, mode: this.mode };
         this.ambulance = null;
-      } else if (v.id >= this.countFrom) this.done.push({ at: this.time, wait: v.wait });
+      } else {
+        this.left.push(this.time);
+        this.done.push({ at: this.time, wait: v.wait, fresh: v.id >= this.countFrom });
+      }
       return false;
     });
   }
@@ -273,10 +278,12 @@ export class Engine {
 
   stats(): Stats {
     this.done = this.done.filter((d) => this.time - d.at <= 60);
-    const span = Math.min(60, this.time - this.since);
+    this.left = this.left.filter((at) => this.time - at <= 60);
+    const span = Math.min(60, this.time);
+    const waits = this.done.filter((d) => d.fresh);
     return {
-      avgWait: this.done.length >= 8 ? this.done.reduce((a, d) => a + d.wait, 0) / this.done.length : null,
-      flow: span >= 10 ? Math.round((this.done.length * 60) / span) : 0,
+      avgWait: waits.length >= 8 ? waits.reduce((a, d) => a + d.wait, 0) / waits.length : null,
+      flow: span >= 10 ? Math.round((this.left.length * 60) / span) : 0,
       cars: this.vehicles.length,
     };
   }

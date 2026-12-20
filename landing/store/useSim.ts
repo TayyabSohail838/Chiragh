@@ -62,7 +62,7 @@ type State = {
 let toastId = 0;
 let lastSample = 0;
 const run = (s: State, mode: Mode) =>
-  s.mode === mode ? {} : { mode, stats: { ...s.stats, avgWait: null, flow: 0 }, history: { ...s.history, [mode]: [] } };
+  s.mode === mode ? {} : { mode, stats: { ...s.stats, avgWait: null }, history: { ...s.history, [mode]: [] } };
 
 export const useSim = create<State>((set) => ({
   mode: 'ai',
