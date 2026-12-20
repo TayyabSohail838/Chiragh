@@ -1,11 +1,8 @@
-# Green Signal and Chiragh
+# Green Signal
 
-| Folder | Project |
-| --- | --- |
-| [`green-signal/`](green-signal) | **Green Signal**, our current hackathon project: traffic lights for Pakistan that look at the road before they change. Proposal, demo and training code. |
-| `app/`, `backend/`, `training/`, `docs/` | **Chiragh**, our earlier eye and diabetes screening project. See [PROJECT_PLAN.md](PROJECT_PLAN.md). |
+Traffic lights for Pakistan that look at the road before they change. The proposal, demo and training code are in [`green-signal/`](green-signal).
 
-To try Green Signal you need [Node.js](https://nodejs.org) 20 or newer:
+To try it you need [Node.js](https://nodejs.org) 20 or newer:
 
 ```
 cd green-signal
