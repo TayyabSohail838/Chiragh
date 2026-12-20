@@ -3,7 +3,9 @@ import { EDGE, HALF_ROAD, JUNCTION, LANES, STOP_AT } from './config.ts';
 export type Point = { x: number; z: number };
 /** Travel directions: 0 north (-z), 1 east, 2 south, 3 west. */
 export const DIRS: Point[] = [{ x: 0, z: -1 }, { x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }];
-export type Stop = { s: number; junction: number; dir: number };
+/** -1 left, 0 straight, +1 right */
+export type Turn = -1 | 0 | 1;
+export type Stop = { s: number; junction: number; dir: number; turn: Turn };
 export type Route = { points: Point[]; dist: number[]; stops: Stop[]; length: number; entry: number };
 
 export const JUNCTIONS: Point[] = [
@@ -16,17 +18,20 @@ const left = (dir: number, off: number): Point => ({ x: DIRS[dir].z * off, z: -D
 const add = (...p: Point[]): Point => p.reduce((a, b) => ({ x: a.x + b.x, z: a.z + b.z }), { x: 0, z: 0 });
 const along = (dir: number, d: number): Point => ({ x: DIRS[dir].x * d, z: DIRS[dir].z * d });
 
-/** -1 left, 0 straight, +1 right */
-type Turn = -1 | 0 | 1;
 const pickTurn = (r: number): Turn => (r < 0.7 ? 0 : r < 0.85 ? -1 : 1);
 const laneFor = (turn: Turn, rand: () => number) => (turn === 1 ? LANES[0] : turn === -1 ? LANES[1] : LANES[rand() < 0.5 ? 0 : 1]);
 
-/** entry: 0..7 = travel direction * 2 + which of the two parallel roads. */
-export function makeRoute(entry: number, rand: () => number): Route {
+/**
+ * entry: 0..7 = travel direction * 2 + which of the two parallel roads.
+ * plan: fixed turns to take, one per junction (used by the ambulance). After the plan it goes straight.
+ */
+export function makeRoute(entry: number, rand: () => number, plan?: Turn[]): Route {
   let dir = Math.floor(entry / 2);
   const line = entry % 2 ? JUNCTION : -JUNCTION;
   const vertical = dir % 2 === 0;
-  let turn = pickTurn(rand());
+  let hop = 0;
+  const turnAt = (i: number) => (plan ? (plan[i] ?? 0) : pickTurn(rand()));
+  let turn = turnAt(0);
   let lane = laneFor(turn, rand);
   const start = add(vertical ? { x: line, z: 0 } : { x: 0, z: line }, along(dir, -EDGE), left(dir, lane));
   const points = [start];
@@ -39,7 +44,7 @@ export function makeRoute(entry: number, rand: () => number): Route {
   };
 
   let pos = start;
-  for (let hop = 0; hop < 8; hop++) {
+  for (; hop < 8; hop++) {
     // The nearest junction ahead on the road we are on.
     const d = DIRS[dir];
     let junction = -1;
@@ -53,12 +58,12 @@ export function makeRoute(entry: number, rand: () => number): Route {
 
     const c = JUNCTIONS[junction];
     push(add(c, along(dir, -STOP_AT), left(dir, lane)));
-    stops.push({ s: dist[dist.length - 1], junction, dir });
+    stops.push({ s: dist[dist.length - 1], junction, dir, turn });
     const enter = add(c, along(dir, -HALF_ROAD), left(dir, lane));
     push(enter);
 
     const out = (dir + turn + 4) % 4;
-    const nextTurn = pickTurn(rand());
+    const nextTurn = turnAt(hop + 1);
     const outLane = turn === 0 ? lane : laneFor(nextTurn, rand);
     const exit = add(c, along(out, HALF_ROAD), left(out, outLane));
     if (turn !== 0) {
@@ -74,7 +79,7 @@ export function makeRoute(entry: number, rand: () => number): Route {
     lane = turn === 0 ? laneFor(nextTurn, rand) : outLane; // after going straight, drift over on the next block
     turn = nextTurn;
   }
-  push(add(pos, along(dir, EDGE - (pos.x * DIRS[dir].x + pos.z * DIRS[dir].z)), { x: 0, z: 0 }));
+  push(add(pos, along(dir, EDGE - (pos.x * DIRS[dir].x + pos.z * DIRS[dir].z))));
   return { points, dist, stops, length: dist[dist.length - 1], entry };
 }
 

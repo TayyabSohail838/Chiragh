@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Inter, JetBrains_Mono, Orbitron, Space_Grotesk } from 'next/font/google';
+import { Archivo_Black, Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import './sections.css';
+import './ui.css';
 
-const orbitron = Orbitron({ subsets: ['latin'], weight: '700', variable: '--f-display' });
+const display = Archivo_Black({ subsets: ['latin'], weight: '400', variable: '--f-display' });
 const space = Space_Grotesk({ subsets: ['latin'], weight: '600', variable: '--f-head' });
 const inter = Inter({ subsets: ['latin'], variable: '--f-body' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: '500', variable: '--f-mono' });
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${orbitron.variable} ${space.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${space.variable} ${inter.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

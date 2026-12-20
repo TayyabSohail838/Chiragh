@@ -34,3 +34,19 @@ test('green stays within limits', () => {
     for (const j of e.junctions) assert.ok(j.left <= CONFIG.MAX_GREEN);
   }
 });
+
+test('the ambulance arrives, and never stops under AI', () => {
+  const rows = [];
+  for (let seed = 1; seed <= 12; seed++) {
+    const e = new Engine(seed);
+    for (let i = 0; i < 60 * (90 + seed * 3); i++) e.step(1 / 60);
+    e.dispatch();
+    const fixed = e.compare('fixed');
+    for (let i = 0; i < 60 * 180 && !e.arrival; i++) e.step(1 / 60);
+    assert.ok(e.arrival, `seed ${seed}: never arrived`);
+    assert.ok(fixed !== null, `seed ${seed}: never arrived with the fixed timer`);
+    rows.push({ seed, ai: +e.arrival.seconds.toFixed(1), stopped: +e.arrival.stopped.toFixed(1), fixed: +fixed.toFixed(1) });
+  }
+  console.table(rows);
+  assert.ok(rows.every((r) => r.stopped < 0.1));
+});

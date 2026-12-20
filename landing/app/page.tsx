@@ -1,8 +1,10 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
-import { Hero, HowItWorks } from '../components/sections/Sections.tsx';
+import { CTA, Demo, Emergency, Features, Footer, Hero, HowItWorks, Impact, Problem } from '../components/sections/Sections.tsx';
+import { useActiveSection } from '../components/sections/useActiveSection.ts';
+import { HoloCard } from '../components/ui/HoloCard.tsx';
 import { HUD } from '../components/ui/HUD.tsx';
+import { Nav } from '../components/ui/Nav.tsx';
 
 const CityCanvas = dynamic(() => import('../components/scene/CityCanvas.tsx'), {
   ssr: false,
@@ -10,25 +12,24 @@ const CityCanvas = dynamic(() => import('../components/scene/CityCanvas.tsx'), {
 });
 
 export default function Page() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+  useActiveSection();
   return (
     <>
       <div className="city" aria-hidden="true"><CityCanvas /></div>
-      <nav className={scrolled ? 'glass' : ''}>
-        <a className="logo" href="#top"><i />Green Signal</a>
-        <a href="#how">How it works</a>
-      </nav>
+      <Nav />
       <main id="top">
         <Hero />
+        <Problem />
         <HowItWorks />
+        <Demo />
+        <Emergency />
+        <Impact />
+        <Features />
+        <CTA />
       </main>
+      <Footer />
       <HUD />
+      <HoloCard />
     </>
   );
 }

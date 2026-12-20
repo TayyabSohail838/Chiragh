@@ -1,45 +1,57 @@
 'use client';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, ChromaticAberration, EffectComposer, Vignette } from '@react-three/postprocessing';
+import { Canvas } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 import { useEffect, useState } from 'react';
-import { PerspectiveCamera, Vector2 } from 'three';
+import { AmbulanceView } from './Ambulance.tsx';
+import { CameraRig } from './CameraRig.tsx';
 import { City } from './City.tsx';
+import { Director } from './Director.tsx';
+import { DecidePanel, GreenWave, Ripple } from './Effects.tsx';
+import { Picker } from './Picker.tsx';
+import { Signals } from './Signals.tsx';
 import { Traffic } from './Traffic.tsx';
+import { createWorld } from './shared.ts';
+import { PAPER } from './models.ts';
 
-/** The hero shot: a high view at about 50° with a slow orbit, pushed right to leave room for text. */
-function Camera({ small, still }: { small: boolean; still: boolean }) {
-  const size = useThree((s) => s.size);
-  const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  useEffect(() => {
-    camera.setViewOffset(size.width, size.height, small ? 0 : -size.width * 0.19, small ? size.height * 0.17 : 0, size.width, size.height);
-    return () => camera.clearViewOffset();
-  }, [camera, size, small]);
-  useFrame(({ clock }) => {
-    const a = 0.5 + (still ? 0 : Math.sin(clock.elapsedTime * 0.04) * 0.3);
-    const r = small ? 420 : 285;
-    camera.position.set(Math.sin(a) * r * 0.64, r * 0.77, Math.cos(a) * r * 0.64);
-    camera.lookAt(0, 0, 0);
-  });
-  return null;
-}
+/** Sharpness at each quality step; step 0 is the best. */
+const DPR: [number, number][] = [[1, 1.75], [1, 1.25], [0.8, 1]];
 
 export default function CityCanvas() {
-  const [small] = useState(() => window.innerWidth < 768);
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [gl] = useState(() => !!document.createElement('canvas').getContext('webgl2'));
-  if (!gl) return <p className="nogl">The 3D city needs WebGL, which this browser does not offer.</p>;
+  const [device] = useState(() => {
+    const width = window.innerWidth;
+    return {
+      small: width < 768,
+      max: width < 768 ? 40 : width < 1280 ? 80 : 120,
+      still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      gl: !!document.createElement('canvas').getContext('webgl2'),
+    };
+  });
+  const [world] = useState(() => createWorld(device.max, device.still));
+  const [quality, setQuality] = useState(0);
+  // Fewer cars when the device cannot keep up.
+  useEffect(() => { world.engine.max = Math.round(device.max * [1, 0.75, 0.55][quality]); }, [world, device, quality]);
+
+  if (!device.gl) return <p className="nogl">The 3D city needs WebGL, which this browser does not offer.</p>;
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ fov: 42, near: 1, far: 1200 }} gl={{ antialias: true }}>
-      <color attach="background" args={['#020814']} />
-      <fog attach="fog" args={['#020814', small ? 420 : 310, small ? 760 : 600]} />
-      <Camera small={small} still={still} />
-      <City />
-      <Traffic max={small ? 40 : 120} />
-      <EffectComposer>
-        <Bloom mipmapBlur luminanceThreshold={0.35} intensity={0.75} />
-        <Vignette eskil={false} offset={0.25} darkness={0.7} />
-        <ChromaticAberration offset={new Vector2(small ? 0 : 0.0005, small ? 0 : 0.0005)} radialModulation modulationOffset={0.4} />
-      </EffectComposer>
+    <Canvas flat dpr={DPR[quality]} camera={{ fov: 14, near: 10, far: 6000 }} gl={{ antialias: true }} style={{ touchAction: 'pan-y' }}>
+      <color attach="background" args={[PAPER]} />
+      <PerformanceMonitor
+        flipflops={3}
+        onDecline={() => setQuality((q) => Math.min(2, q + 1))}
+        onIncline={() => setQuality((q) => Math.max(0, q - 1))}
+        onFallback={() => setQuality(2)}
+      />
+      {/* Order matters: the simulation steps first, then things are drawn, then the camera, then picking. */}
+      <Director world={world} />
+      <City world={world} />
+      <Traffic world={world} />
+      <Signals world={world} />
+      <AmbulanceView world={world} />
+      <Ripple world={world} />
+      <GreenWave world={world} />
+      <CameraRig world={world} />
+      <Picker world={world} />
+      <DecidePanel world={world} />
     </Canvas>
   );
 }
