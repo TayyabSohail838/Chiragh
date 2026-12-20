@@ -105,16 +105,18 @@ function startWorker() {
   if (worker) return; $('seen').textContent = 'Loading YOLO (50 MB, first time only)'; worker = new Worker('detect.worker.js', { type: 'module' });
   worker.onerror = () => { $('seen').textContent = 'YOLO could not start in this browser. Use a new version of Chrome or Edge.'; };
   worker.onmessage = ({ data }) => { if (data.error) { waiting = false; $('seen').textContent = `YOLO stopped: ${data.error}`; return; } if (data.ready) { ready = true; return look_(); } waiting = false; show(data); if (running) look_(); };
-  fetch('vendor/model.json').then((r) => r.json()).then((m) => worker.postMessage({ ...m, model: new URL(`vendor/${m.file}`, location.href).href }));
+  fetch('vendor/model.json').then((r) => r.json()).then((m) => worker.postMessage({ ...m, model: new URL(`vendor/${m.file}`, location.href).href })).catch(() => { $('seen').textContent = 'YOLO could not load. Check that the folder web/vendor is complete, then open the page again.'; });
 }
 async function look_() { if (!ready || waiting || video.readyState < 2) return; waiting = true; try { const b = await createImageBitmap(video); shot.width = b.width; shot.height = b.height; shot.getContext('2d').drawImage(b, 0, 0); worker.postMessage({ frame: b, filter: LOOKS[look] }, [b]); } catch { waiting = false; } }
 function show({ boxes, ms }) {
+  if (video.error) return;
   const w = (overlay.width = video.videoWidth), h = (overlay.height = video.videoHeight), g = overlay.getContext('2d'), u = w / 1280; g.drawImage(shot, 0, 0); g.font = `700 ${18 * u}px Overpass, sans-serif`; g.lineWidth = 3 * u;
   const counts = {}; for (const b of boxes) { counts[b.type] = (counts[b.type] ?? 0) + 1; g.strokeStyle = '#3ed68d'; g.strokeRect(b.x, b.y, b.w, b.h); const s = NAMES[b.type][0], tw = g.measureText(s).width + 12 * u, y = Math.max(0, b.y - 24 * u); g.fillStyle = '#3ed68d'; g.fillRect(b.x - 1.5 * u, y, tw, 24 * u); g.fillStyle = '#0b2a1b'; g.fillText(s, b.x + 5 * u, y + 18 * u); }
   // The middle of the last 5 looks, so one missed vehicle does not change the light.
   recent.push(areaUsed(counts)); if (recent.length > 5) recent.shift(); const mid = [...recent].sort((a, b) => a - b)[Math.floor(recent.length / 2)], green = greenForArea(mid);
   $('seen').textContent = list(counts) || 'No vehicles'; $('urgent').hidden = !counts.ambulance; $('area').textContent = `${Math.round(mid)} m²`; $('green').textContent = green; $('speed-note').textContent = `YOLO looked at this picture in ${(ms / 1000).toFixed(1)} seconds, on this laptop.`;
 }
+video.addEventListener('error', () => { recent = []; overlay.width = overlay.width; $('seen').textContent = 'This browser cannot play that file. Try an MP4 video.'; $('urgent').hidden = true; $('area').textContent = $('green').textContent = '–'; $('speed-note').textContent = ''; });
 video.addEventListener('seeked', look_); video.addEventListener('loadeddata', () => { recent = []; if (ready) look_(); });
 const play = async () => { startWorker(); running = true; video.playbackRate = video.src.includes('/media/') && !video.srcObject ? 0.5 : 1; $('play').textContent = 'Stop the camera'; await video.play().catch(() => {}); look_(); };
 $('play').onclick = () => { if (running) { running = false; video.pause(); $('play').textContent = 'Start the camera'; } else play(); };
