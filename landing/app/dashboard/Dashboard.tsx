@@ -5,23 +5,23 @@ const NAMES = ['School road', 'Market road', 'Main road', 'Canal road'];
 // One real road video from Pakistan for each road.
 const SAMPLES = ['/lahore-crossing.mp4', '/lahore-queue.mp4', '/islamabad.mp4', '/karachi.mp4'];
 const NAME: Record<string, [string, string]> = { car: ['car', 'cars'], motorbike: ['motorbike', 'motorbikes'], rickshaw: ['rickshaw', 'rickshaws'], qingqi: ['qingqi', 'qingqis'], bus: ['bus', 'buses'], truck: ['truck', 'trucks'], bicycle: ['bicycle', 'bicycles'], donkey_cart: ['donkey cart', 'donkey carts'], ambulance: ['ambulance', 'ambulances'] };
-const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen', ambulance: 'an ambulance goes first' };
+export const WHY: Record<string, string> = { most: 'most vehicles and longest wait', late: 'it had waited too long', empty: 'no vehicles seen', ambulance: 'an ambulance goes first' };
 
-type Counts = Record<string, number>;
+export type Counts = Record<string, number>;
 type Light = 'red' | 'yellow' | 'green';
-type State = {
+export type State = {
   /** The picture size the model takes. */
   size: number;
   road: number | null; phase: Light; left: number;
   log: { road: number; why: string; green: number; counts: Counts }[];
   roads: { name: string; live: boolean; counts: Counts; area: number; green: number; light: Light }[];
 };
-type Box = { x: number; y: number; w: number; h: number };
+export type Box = { x: number; y: number; w: number; h: number };
 type Feed = { video: HTMLVideoElement | null; canvas: HTMLCanvasElement | null; on: boolean; turn: number };
 
-const list = (c: Counts) => Object.entries(c).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${NAME[k][n === 1 ? 0 : 1]}`).join(', ');
+export const list = (c: Counts) => Object.entries(c).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${NAME[k][n === 1 ? 0 : 1]}`).join(', ');
 
-async function ask<T>(url: string, options?: RequestInit): Promise<T> {
+export async function ask<T>(url: string, options?: RequestInit): Promise<T> {
   const r = await fetch(url, options);
   const body = await r.json();
   if (!r.ok) throw new Error(body.error);
@@ -158,6 +158,7 @@ export function Dashboard() {
       <div className="actions">
         <label className="btn">Add road videos<input type="file" accept="video/*" multiple onChange={addAll} /></label>
         <button type="button" className="btn btn-ghost" onClick={() => NAMES.forEach((_, i) => use(i, SAMPLES[i]))}>Try the sample road videos</button>
+        <a className="btn btn-ghost" href="/dashboard/junction">One camera, four roads</a>
       </div>
       {down && <p className="problem" role="alert">The backend is not answering. Start it with “npm start” in the green-signal folder.</p>}
       <div className="roads">

@@ -13,9 +13,12 @@ npm test        # simulation tests
 | Folder | Holds |
 | --- | --- |
 | `app/dashboard/` | The live dashboard for the four road videos |
+| `app/dashboard/junction/` | One camera over a four-way junction, with a signal for each road |
 | `sim/` | Traffic, signals and the ambulance, in plain TypeScript |
 | `components/scene/` | The 3D city, camera and picking |
 | `components/ui/`, `components/sections/` | Controls, info cards and page text |
+
+The junction video is [Junction with busy traffic](https://mixkit.co/free-stock-video/junction-with-busy-traffic-27705/) from Mixkit (Mixkit free licence). The road corners are measured by hand for this clip, so another camera needs its own.
 
 The figures on the page come from this simulation, not from real roads.
 `design.md` describes an earlier neon look; the art style was changed to a flat illustration.

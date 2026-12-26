@@ -24,7 +24,11 @@
   .figures { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 14px; }
   .figures b { font: 500 22px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
   .road .actions .btn { padding: 8px 14px; font-size: 14px; }
+  .junction { margin-block: 24px; padding: 16px; }
+  .junction + .roads { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .junction + .roads .road-head { flex-wrap: wrap; }
   .log { list-style: none; display: grid; gap: 6px; margin-block: 12px 24px; }
   .small { font-size: 13px; max-width: 90ch; }
+  @media (max-width: 1000px) { .junction + .roads { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) { .roads { grid-template-columns: 1fr; } }
 }

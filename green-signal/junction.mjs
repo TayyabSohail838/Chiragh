@@ -4,6 +4,19 @@ import { RULES, greenForArea, areaUsed } from './sim.js';
 export const NAMES = ['School road', 'Market road', 'Main road', 'Canal road'];
 const YELLOW = 3, ALL_RED = 2, STALE = 15; // A road with no picture for this long is left out of the turns.
 
+/**
+ * One camera over the whole junction: which road a vehicle belongs to, or -1 in the middle, where it is already crossing.
+ * corners: the four corners of the crossing. Road i comes in between corner i and corner i + 1.
+ */
+export function roadAt(x, y, [cx, cy], corners) {
+  for (let i = 0; i < 4; i++) {
+    const [ax, ay] = corners[i], [bx, by] = corners[(i + 1) % 4], a = [ax - cx, ay - cy], b = [bx - cx, by - cy], p = [x - cx, y - cy];
+    const d = a[0] * b[1] - a[1] * b[0], u = (p[0] * b[1] - p[1] * b[0]) / d, v = (a[0] * p[1] - a[1] * p[0]) / d;
+    if (u >= 0 && v >= 0) return u + v < 0.5 ? -1 : i; // u + v is 0 in the centre and 1 on the edge.
+  }
+  return -1;
+}
+
 export function createJunction() {
   const roads = NAMES.map(() => null), log = [];
   let road = null, phase = 'red', until = 0, since = 0;

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createJunction } from '../junction.mjs';
+import { createJunction, roadAt } from '../junction.mjs';
 import { api } from '../api.mjs';
 import fs from 'node:fs';
 const { size } = JSON.parse(fs.readFileSync(new URL('../model/model.json', import.meta.url), 'utf8'));
@@ -23,6 +23,10 @@ test('a road with no new picture drops out', () => {
   const j = createJunction(); j.see(1, { car: 3 }, 0); assert.equal(j.state(0).road, 1);
   let s; for (let t = 1; t < 40; t++) s = j.state(t); assert.equal(s.road, null); assert.equal(s.roads[1].live, false);
 });
+test('one camera: each vehicle belongs to the road it is on, and the middle to none', () => {
+  const corners = [[-10, 0], [0, -10], [10, 0], [0, 10]], at = (x, y) => roadAt(x, y, [0, 0], corners);
+  assert.deepEqual([at(-8, -8), at(8, -8), at(8, 8), at(-8, 8)], [0, 1, 2, 3]); assert.equal(at(1, 1), -1); assert.equal(at(0, 0), -1);
+});
 test('the backend takes a picture and answers with what it saw', async () => {
   const server = http.createServer((req, res) => api(req, res, new URL(req.url, 'http://x'), {})).listen(0, '127.0.0.1');
   await new Promise((done) => server.on('listening', done));
@@ -32,5 +36,8 @@ test('the backend takes a picture and answers with what it saw', async () => {
     assert.equal((await post(new Uint8Array(8), 'text/plain')).status, 415);
     const r = await post(new Uint8Array(size * size * 4)), body = await r.json();
     assert.equal(r.status, 200); assert.deepEqual(body.boxes, []); assert.equal(body.state.roads[0].live, true);
+    const whole = (at) => fetch(`${url}/api/junction?at=${at}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Uint8Array(size * size * 4) });
+    assert.equal((await whole('1,2')).status, 400); assert.equal((await whole('1,2,3,4,5,6,7,8,9,x')).status, 400);
+    const one = await (await whole('50,50,0,50,50,0,100,50,50,100')).json(); assert.ok(one.state.roads.every((r) => r.live));
   } finally { server.close(); }
 });
